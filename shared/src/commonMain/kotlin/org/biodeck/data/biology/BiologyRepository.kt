@@ -385,7 +385,7 @@ class AppBiologyRepository(
 
     override fun getUserName(): Flow<String> {
         return preferenceRepository.getStringPreferenceFlow(KEY_USER_NAME)
-            .map { it }
+            .map { it ?: "" }
             .flowOn(dispatcher)
     }
 
@@ -396,7 +396,7 @@ class AppBiologyRepository(
 
     override fun isOnboardingCompleted(): Flow<Boolean> {
         return preferenceRepository.getBooleanPreferenceFlow(KEY_ONBOARDING_DONE)
-            .map { it }
+            .map { it ?: false }
             .flowOn(dispatcher)
     }
 
@@ -407,7 +407,7 @@ class AppBiologyRepository(
 
     override fun getDailyGoalHours(): Flow<Float> {
         return preferenceRepository.getStringPreferenceFlow(KEY_DAILY_GOAL_HOURS)
-            .map { it.toFloatOrNull() ?: 2.0f }
+            .map { it?.toFloatOrNull() ?: 2.0f }
             .flowOn(dispatcher)
     }
 

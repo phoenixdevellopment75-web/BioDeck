@@ -17,6 +17,8 @@
 
 package org.biodeck
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.window.application
 import io.github.vinceglb.filekit.FileKit
 import org.koin.core.context.startKoin
@@ -27,19 +29,24 @@ import org.biodeck.di.flavorUiModule
 import org.biodeck.di.servicesModule
 import org.biodeck.di.viewModels
 
-fun main() = application {
-    FileKit.init(appId = "org.biodeck")
+@OptIn(InternalComposeUiApi::class)
+fun main() {
+    registerSkikoComposeImplementation()
 
-    startKoin {
-        modules(
-            dbModule,
-            servicesModule,
-            desktopModule,
-            viewModels,
-            flavorModule,
-            flavorUiModule
-        )
+    application {
+        FileKit.init(appId = "org.biodeck")
+
+        startKoin {
+            modules(
+                dbModule,
+                servicesModule,
+                desktopModule,
+                viewModels,
+                flavorModule,
+                flavorUiModule
+            )
+        }
+
+        AppWindow()
     }
-
-    AppWindow()
 }

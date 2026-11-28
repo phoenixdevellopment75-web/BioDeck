@@ -164,7 +164,7 @@ Cells perceive extracellular ligands through cell-surface receptors:
 
 ## 1. Overview of Aerobic Catabolism
 Aerobic cellular respiration converts chemical potential energy from glucose into bioavailable adenosine triphosphate (ATP):
-${'$'}${'$'}\text{C}_6\text{H}_{12}\text{O}_6 + 6\text{O}_2 \rightarrow 6\text{CO}_2 + 6\text{H}_2\text{O} + 30\text{--}32\text{ ATP}${'$'}${'$'}
+\text{C}_6\text{H}_{12}\text{O}_6 + 6\text{O}_2 \rightarrow 6\text{CO}_2 + 6\text{H}_2\text{O} + 30\text{--}32\text{ ATP}
 
 The process occurs across four sequential stages:
 1. **Glycolysis (Cytosol)**
@@ -298,15 +298,15 @@ Biological evolution is formally defined as changes in allele frequencies within
 
 ## 2. Hardy-Weinberg Equilibrium Principle
 In an idealized, non-evolving diploid population, allele and genotype frequencies remain constant across generations:
-${'$'}${'$'}p + q = 1${'$'}${'$'}
-${'$'}${'$'}p^2 + 2pq + q^2 = 1${'$'}${'$'}
+p + q = 1
+p^2 + 2pq + q^2 = 1
 
 Where:
-- ${'$'}p${'$'} = frequency of dominant allele ${'$'}A${'$'}
-- ${'$'}q${'$'} = frequency of recessive allele ${'$'}a${'$'}
-- ${'$'}p^2${'$'} = frequency of homozygous dominant genotype ${'$'}AA${'$'}
-- ${'$'}2pq${'$'} = frequency of heterozygous genotype ${'$'}Aa${'$'}
-- ${'$'}q^2${'$'} = frequency of homozygous recessive genotype ${'$'}aa${'$'}
+- p = frequency of dominant allele A
+- q = frequency of recessive allele a
+- p^2 = frequency of homozygous dominant genotype AA
+- 2pq = frequency of heterozygous genotype Aa
+- q^2 = frequency of homozygous recessive genotype aa
 
 ### Assumptions of Hardy-Weinberg:
 - Infinitely large population size (negligible genetic drift).
@@ -350,16 +350,16 @@ Plant bodies are organized into three primary tissue systems derived from apical
 ## 2. Water Transport: The Cohesion-Tension Mechanism
 Water ascends tall vascular plants without mechanical pumping through solar-driven transpiration:
 1. **Evaporation at Stomata:** Water evaporates from mesophyll cell walls into intercellular substomatal cavities, exiting open stomata.
-2. **Negative Hydrostatic Pressure (Tension):** Meniscus curvature in mesophyll microfibrils generates tensile suction (negative water potential ${'$'}\Psi_w${'$'}).
+2. **Negative Hydrostatic Pressure (Tension):** Meniscus curvature in mesophyll microfibrils generates tensile suction (negative water potential \Psi_w).
 3. **Cohesion & Adhesion:** Hydrogen bonding between water molecules (**cohesion**) prevents cavitation breaks in the water column, while attraction between polar water molecules and hydrophilic xylem wall cellulose/lignin (**adhesion**) resists gravitational collapse.
-4. **Soil-to-Leaf Gradient:** Water flows passively down continuous water potential gradients: ${'$'}\Psi_{\text{soil}} > \Psi_{\text{root}} > \Psi_{\text{stem}} > \Psi_{\text{leaf}} > \Psi_{\text{atmosphere}}${'$'}.
+4. **Soil-to-Leaf Gradient:** Water flows passively down continuous water potential gradients: \Psi_{\text{soil}} > \Psi_{\text{root}} > \Psi_{\text{stem}} > \Psi_{\text{leaf}} > \Psi_{\text{atmosphere}}.
 
 ---
 
 ## 3. Phloem Translocation: The Pressure-Flow Hypothesis
 Carbohydrates (primarily sucrose) translocate from **sources** (mature photosynthetic leaves or storage roots) to **sinks** (apical meristems, developing fruit):
-- **Phloem Loading:** H+/sucrose symporters actively load sucrose into companion cells and sieve tubes, drastically lowering solute potential (${'$'}\Psi_s${'$'}).
-- **Osmotic Influx:** Water fluxes from adjacent xylem into phloem sieve tubes, driving up turgor/pressure potential (${'$'}\Psi_p${'$'}).
+- **Phloem Loading:** H+/sucrose symporters actively load sucrose into companion cells and sieve tubes, drastically lowering solute potential (\Psi_s).
+- **Osmotic Influx:** Water fluxes from adjacent xylem into phloem sieve tubes, driving up turgor/pressure potential (\Psi_p).
 - **Bulk Flow:** Hydrostatic pressure differential pushes sap toward sinks, where sugars are unloaded, triggering osmotic water return to xylem.
             """.trimIndent()
         ),
@@ -378,18 +378,18 @@ Carbohydrates (primarily sucrose) translocate from **sources** (mature photosynt
 *Sourced from bio.libretexts.org Human Anatomy & Physiology*
 
 ## 1. Biophysics of the Resting Membrane Potential
-Excitable neuronal membranes maintain a polarized resting potential (${'$'}V_m \approx -70\text{ mV}${'$'}):
+Excitable neuronal membranes maintain a polarized resting potential (V_m \approx -70\text{ mV}):
 - **Electrochemical Gradients:** Established primarily by the electrogenic **Na+/K+-ATPase** (extruding 3 Na+ for 2 K+ imported per ATP).
 - **Selective Permeability:** Resting membranes feature abundant open non-gated **K+ leak channels**, allowing K+ to exit down its chemical concentration gradient until electrical repulsion balances efflux.
-- **Goldman-Hodgkin-Katz (GHK) Equation:** Predicts ${'$'}V_m${'$'} based on intra- and extracellular concentrations and relative permeabilities of Na+, K+, and Cl-. Because ${'$'}P_K \gg P_{Na}${'$'}, resting ${'$'}V_m${'$'} sits close to the potassium Nernst equilibrium potential (${'$'}E_K \approx -90\text{ mV}${'$'}).
+- **Goldman-Hodgkin-Katz (GHK) Equation:** Predicts V_m based on intra- and extracellular concentrations and relative permeabilities of Na+, K+, and Cl-. Because P_K \gg P_{Na}, resting V_m sits close to the potassium Nernst equilibrium potential (E_K \approx -90\text{ mV}).
 
 ---
 
 ## 2. Phases of the Action Potential
-The action potential is an all-or-none regenerative depolarizing wave triggered when membrane potential reaches threshold (${'$'}\approx -55\text{ mV}${'$'}):
-1. **Depolarization:** Reaching threshold opens activation gates of **voltage-gated Na+ channels (Nav)**. Inward Na+ current accelerates rapidly via positive feedback, driving ${'$'}V_m${'$'} toward ${'$'}+30\text{ mV}${'$'}.
+The action potential is an all-or-none regenerative depolarizing wave triggered when membrane potential reaches threshold (\approx -55\text{ mV}):
+1. **Depolarization:** Reaching threshold opens activation gates of **voltage-gated Na+ channels (Nav)**. Inward Na+ current accelerates rapidly via positive feedback, driving V_m toward +30\text{ mV}.
 2. **Repolarization:** At peak voltage, Nav inactivation gates (*ball-and-chain*) close, terminating inward current. Concurrently, delayed-rectifier **voltage-gated K+ channels (Kv)** open, permitting massive K+ efflux.
-3. **Hyperpolarization (Undershoot):** Sustained Kv conductance drives ${'$'}V_m${'$'} toward ${'$'}E_K${'$'} (${'$'}-80${'$'} to ${'$'}-90\text{ mV}${'$'}) before closing.
+3. **Hyperpolarization (Undershoot):** Sustained Kv conductance drives V_m toward E_K (-80 to -90\text{ mV}) before closing.
 4. **Refractory Periods:**
    - *Absolute Refractory Period:* Nav channels remain inactivated; no stimulus can trigger a second spike.
    - *Relative Refractory Period:* Nav channels have transitioned to closed-rested states, but residual Kv conductance requires suprathreshold depolarization to fire.
@@ -426,10 +426,10 @@ The human heart functions as a dual myogenic muscular pump coordinating pulmonar
 
 ## 2. Hemodynamics & The Frank-Starling Law
 - **Cardiac Output (CO):**
-  ${'$'}${'$'}\text{CO} = \text{Heart Rate (HR)} \times \text{Stroke Volume (SV)}${'$'}${'$'}
+  \text{CO} = \text{Heart Rate (HR)} \times \text{Stroke Volume (SV)}
 - **Frank-Starling Law of the Heart:** Increased end-diastolic volume (EDV / preload) stretches cardiomyocytes closer to optimal actin-myosin sarcomere overlap, enhancing contractile force and automatically matching venous return to stroke volume.
 - **Mean Arterial Pressure (MAP):**
-  ${'$'}${'$'}\text{MAP} \approx \text{CO} \times \text{Total Peripheral Resistance (TPR)}${'$'}${'$'}
+  \text{MAP} \approx \text{CO} \times \text{Total Peripheral Resistance (TPR)}
   Regulated acutely via the medullary **baroreceptor reflex** sensing aortic arch and carotid sinus stretch.
             """.trimIndent()
         )

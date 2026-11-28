@@ -25,6 +25,7 @@ plugins {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(compose.desktop.currentOs)
     implementation(libs.compose.ui)
     implementation(libs.androidx.material3)
 
@@ -49,7 +50,6 @@ compose.desktop {
                 TargetFormat.AppImage,
                 TargetFormat.Deb,
                 TargetFormat.Rpm,
-                TargetFormat.Dmg,
                 TargetFormat.Exe
             )
 
@@ -68,12 +68,6 @@ compose.desktop {
 
                 rpmLicenseType = "GPLv3"
                 rpmPackageVersion = getNativePackageVersion(ogVersionName, ogVersionCode)
-            }
-            macOS {
-                iconFile = project.file("src/main/logo.icns")
-                bundleID = "org.biodeck"
-                appCategory = "public.app-category.productivity"
-                packageVersion = getNativePackageVersion(ogVersionName, ogVersionCode)
             }
             windows {
                 iconFile = project.file("src/main/logo.ico")

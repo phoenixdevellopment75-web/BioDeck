@@ -50,11 +50,14 @@ interface PreferenceDao {
     suspend fun getBooleanPreference(key: String): Boolean?
 
     @Query("SELECT value FROM boolean_preference WHERE `key` = :key")
-    fun getBooleanPreferenceFlow(key: String): Flow<Boolean>
+    fun getBooleanPreferenceFlow(key: String): Flow<Boolean?>
 
     @Query("SELECT value FROM string_preference WHERE `key` = :key")
     suspend fun getStringPreference(key: String): String?
 
     @Query("SELECT value FROM string_preference WHERE `key` = :key")
-    fun getStringPreferenceFlow(key: String): Flow<String>
+    fun getStringPreferenceFlow(key: String): Flow<String?>
+
+    @Query("SELECT value FROM int_preference WHERE `key` = :key")
+    fun getIntPreferenceFlow(key: String): Flow<Long?>
 }

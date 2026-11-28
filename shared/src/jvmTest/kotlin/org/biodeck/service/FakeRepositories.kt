@@ -92,15 +92,18 @@ class FakePreferenceRepository(currentTopicId: Long) : PreferenceRepository {
 
     override suspend fun getBooleanPreference(key: String): Boolean? = values[key] as? Boolean
 
-    override fun getBooleanPreferenceFlow(key: String): Flow<Boolean> =
-        flowOf(values[key] as? Boolean ?: false)
+    override fun getBooleanPreferenceFlow(key: String): Flow<Boolean?> =
+        flowOf(values[key] as? Boolean)
 
     override suspend fun getStringPreference(key: String): String? = values[key] as? String
 
     override suspend fun getColorPreference(key: String): Color? = values[key] as? Color
 
-    override fun getStringPreferenceFlow(key: String): Flow<String> =
-        flowOf(values[key] as? String ?: "")
+    override fun getStringPreferenceFlow(key: String): Flow<String?> =
+        flowOf(values[key] as? String)
+
+    override fun getIntPreferenceFlow(key: String): Flow<Long?> =
+        flowOf(values[key] as? Long)
 
     override suspend fun resetSettings() {
         values.clear()

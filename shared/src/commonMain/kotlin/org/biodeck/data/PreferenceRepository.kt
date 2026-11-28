@@ -69,7 +69,7 @@ interface PreferenceRepository {
     /**
      * Retrieves a boolean preference key-value pair as a flow from the database.
      */
-    fun getBooleanPreferenceFlow(key: String): Flow<Boolean>
+    fun getBooleanPreferenceFlow(key: String): Flow<Boolean?>
 
     /**
      * Retrieves a string preference key-value pair from the database.
@@ -81,7 +81,9 @@ interface PreferenceRepository {
     /**
      * Retrieves a string preference key-value pair as a flow from the database.
      */
-    fun getStringPreferenceFlow(key: String): Flow<String>
+    fun getStringPreferenceFlow(key: String): Flow<String?>
+
+    fun getIntPreferenceFlow(key: String): Flow<Long?>
 
     /**
      * Erases all integer preference key-value pairs in the database. Do note that the default values
@@ -144,7 +146,7 @@ class AppPreferenceRepository(
         preferenceDao.getBooleanPreference(key)
     }
 
-    override fun getBooleanPreferenceFlow(key: String): Flow<Boolean> =
+    override fun getBooleanPreferenceFlow(key: String): Flow<Boolean?> =
         preferenceDao.getBooleanPreferenceFlow(key)
 
     override suspend fun getStringPreference(key: String): String? = withContext(ioDispatcher) {
@@ -155,8 +157,11 @@ class AppPreferenceRepository(
         preferenceDao.getIntPreference(key)?.let { ComposeColorConverter.toColor(it) }
     }
 
-    override fun getStringPreferenceFlow(key: String): Flow<String> =
+    override fun getStringPreferenceFlow(key: String): Flow<String?> =
         preferenceDao.getStringPreferenceFlow(key)
+
+    override fun getIntPreferenceFlow(key: String): Flow<Long?> =
+        preferenceDao.getIntPreferenceFlow(key)
 
     override suspend fun resetSettings() = withContext(ioDispatcher) {
         preferenceDao.resetIntPreferences()
