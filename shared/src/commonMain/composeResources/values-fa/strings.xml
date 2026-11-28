@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (c) 2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - a minimalist pomodoro timer for Android.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   --><resources xmlns:tools="http://schemas.android.com/tools">
     <string name="alarm">هشدار</string>
@@ -83,7 +83,7 @@
     <string name="timer_session_count">%1$d از %2$d</string>
     <string name="timer_settings_reset_info">تایمر را ریست کنید تا تنظیمات تغییر کند</string>
     <string name="today">امروز</string>
-    <string name="tomato_foss_desc">تمام ویژگی ها در این نسخه باز شده اند. اگر اپلیکیشن من در زندگی شما تأثیری داشت، لطفا با کمک مالی به میزان %1$s از من حمایت کنید.</string>
+    <string name="biodeck_foss_desc">تمام ویژگی ها در این نسخه باز شده اند. اگر اپلیکیشن من در زندگی شما تأثیری داشت، لطفا با کمک مالی به میزان %1$s از من حمایت کنید.</string>
     <string name="up_next">بعدی</string>
     <string name="up_next_notification">بعدی: %1$s (%2$s)</string>
     <string name="vibrate">ویبره</string>
@@ -92,7 +92,7 @@
     <string name="help_with_translation_desc">«گوجه فرنگی» را به زبان خود ترجمه کنید</string>
     <string name="rate_on_google_play_desc">اپلیکیشن را دوست داشتید؟ یک نقد بنویسید!</string>
     <string name="bmc_desc">با یک کمک مالی کوچک از من حمایت کنید</string>
-    <string name="tomato_plus_desc">شخصی سازی بیشتر با Tomato+</string>
+    <string name="biodeck_plus_desc">شخصی سازی بیشتر با BioDeck+</string>
     <string name="license">مجوز</string>
     <string name="media_volume_for_alarm">حالت هدفون</string>
     <string name="media_volume_for_alarm_desc">فقط با هدفون پخش می شود. اگر هدفون قطع شود، آلارم از بلندگو با حجم صدای media پخش می شود.</string>

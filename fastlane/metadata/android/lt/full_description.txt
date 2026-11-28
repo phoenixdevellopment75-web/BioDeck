@@ -1,6 +1,6 @@
-<i>tomato </i> yra minimalistiškas pomodro laikmatis Andriod įrenginiams, Material you expresive pagrindu.
+<i>biodeck </i> yra minimalistiškas pomodro laikmatis Andriod įrenginiams, Material you expresive pagrindu.
 
-Tomato yra visiškai nemokamas ir pilnai atviro kodo, ir visada bus. Galite rasti pirminį kodą ir pranešti apie problemas šiuo adresu:
-https://github.com/nsh07/Tomato
+BioDeck yra visiškai nemokamas ir pilnai atviro kodo, ir visada bus. Galite rasti pirminį kodą ir pranešti apie problemas šiuo adresu:
+https://github.com/phoenixdevellopment75-web/BioDeck
 
 <b>įpatybės</b>

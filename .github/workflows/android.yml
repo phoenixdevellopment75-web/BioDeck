@@ -5,6 +5,7 @@ on:
     branches:
       - 'main'
       - 'dev'
+      - 'beta-1'
     tags:
       - 'v*'
 
@@ -60,7 +61,7 @@ jobs:
         run: |
           ./gradlew packageReleaseDeb
           ref_name="${{ github.ref_name }}"
-          mv ./desktopApp/build/compose/binaries/main-release/deb/*.deb "./desktopApp/build/compose/binaries/main-release/deb/tomato-${ref_name////-}-$(uname -m).deb"
+          mv ./desktopApp/build/compose/binaries/main-release/deb/*.deb "./desktopApp/build/compose/binaries/main-release/deb/biodeck-${ref_name////-}-$(uname -m).deb"
 
 
       - name: Upload packaged DEB archive
@@ -73,7 +74,7 @@ jobs:
         run: |
           ./gradlew packageReleaseRpm
           ref_name="${{ github.ref_name }}"
-          mv ./desktopApp/build/compose/binaries/main-release/rpm/*.rpm "./desktopApp/build/compose/binaries/main-release/rpm/tomato-${ref_name////-}-$(uname -m).rpm"
+          mv ./desktopApp/build/compose/binaries/main-release/rpm/*.rpm "./desktopApp/build/compose/binaries/main-release/rpm/biodeck-${ref_name////-}-$(uname -m).rpm"
 
       - name: Upload packaged RPM archive
         uses: actions/upload-artifact@v7
@@ -101,7 +102,7 @@ jobs:
         run: |
           ./gradlew packageReleaseDmg
           ref_name="${{ github.ref_name }}"
-          mv ./desktopApp/build/compose/binaries/main-release/dmg/*.dmg "./desktopApp/build/compose/binaries/main-release/dmg/tomato-${ref_name////-}-$(uname -m).dmg"
+          mv ./desktopApp/build/compose/binaries/main-release/dmg/*.dmg "./desktopApp/build/compose/binaries/main-release/dmg/biodeck-${ref_name////-}-$(uname -m).dmg"
 
       - name: Upload packaged DMG
         uses: actions/upload-artifact@v7
@@ -127,7 +128,7 @@ jobs:
         run: |
           ./gradlew packageReleaseExe
           ref_name="${{ github.ref_name }}"
-          mv ./desktopApp/build/compose/binaries/main-release/exe/*.exe "./desktopApp/build/compose/binaries/main-release/exe/tomato-${ref_name////-}-$(uname -m).exe"
+          mv ./desktopApp/build/compose/binaries/main-release/exe/*.exe "./desktopApp/build/compose/binaries/main-release/exe/biodeck-${ref_name////-}-$(uname -m).exe"
 
       - name: Upload packaged EXE
         uses: actions/upload-artifact@v7
@@ -151,7 +152,7 @@ jobs:
 
       - name: Validate AppStream metadata
         run: |
-          metainfo="$RUNNER_TEMP/share/metainfo/org.nsh07.pomodoro.metainfo.xml"
+          metainfo="$RUNNER_TEMP/share/metainfo/org.biodeck.metainfo.xml"
           xmllint --noout "$metainfo"
           report=$(appstreamcli validate --no-net --explain "$metainfo" || true)
           echo "$report"
@@ -161,7 +162,7 @@ jobs:
           fi
 
       - name: Validate desktop entry
-        run: desktop-file-validate "$RUNNER_TEMP/share/applications/org.nsh07.pomodoro.desktop"
+        run: desktop-file-validate "$RUNNER_TEMP/share/applications/org.biodeck.desktop"
 
   package-linux-flatpak:
     needs: [ build-linux, validate-linux-metadata ]
@@ -181,15 +182,15 @@ jobs:
       - name: Build Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          bundle: tomato-${{ github.ref_name }}-${{ env.ARCH }}.flatpak
-          manifest-path: flatpak/org.nsh07.pomodoro.yml
+          bundle: biodeck-${{ github.ref_name }}-${{ env.ARCH }}.flatpak
+          manifest-path: flatpak/org.biodeck.yml
           cache-key: flatpak-builder-${{ github.sha }}
 
       - name: Upload packaged Flatpak
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: tomato-${{ github.ref_name }}-${{ env.ARCH }}.flatpak
+          path: biodeck-${{ github.ref_name }}-${{ env.ARCH }}.flatpak
 
   package-linux-snap:
     needs: [ build-linux, validate-linux-metadata ]
@@ -204,13 +205,13 @@ jobs:
         id: snapcraft
 
       - name: Rename Snap
-        run: mv ${{ steps.snapcraft.outputs.snap }} tomato-${{ github.ref_name }}-$(uname -m).snap
+        run: mv ${{ steps.snapcraft.outputs.snap }} biodeck-${{ github.ref_name }}-$(uname -m).snap
 
       - name: Upload packaged Snap
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: tomato-${{ github.ref_name }}-*.snap
+          path: biodeck-${{ github.ref_name }}-*.snap
 
   build-android-release:
     needs: build-android-debug
@@ -244,7 +245,7 @@ jobs:
         run: ./gradlew assembleFossRelease
 
       - name: Rename apk
-        run: mv ./androidApp/build/outputs/apk/foss/release/androidApp-foss-release.apk ./androidApp/build/outputs/apk/foss/release/tomato-${{ github.ref_name }}-release.apk
+        run: mv ./androidApp/build/outputs/apk/foss/release/androidApp-foss-release.apk ./androidApp/build/outputs/apk/foss/release/biodeck-${{ github.ref_name }}-release.apk
 
       - name: Upload release APK artifact
         uses: actions/upload-artifact@v7

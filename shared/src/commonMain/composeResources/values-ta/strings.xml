@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (c) 2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - a minimalist pomodoro timer for Android.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   --><resources xmlns:tools="http://schemas.android.com/tools">
     <string name="about">பற்றி</string>
@@ -118,8 +118,8 @@
     <string name="timer_settings_reset_info">அமைப்புகளை மாற்ற டைமரை மீட்டமைக்கவும்</string>
     <string name="today">இன்று</string>
     <string name="today_widget_desc">இன்றைய கவனத்தின் புள்ளிவிவரங்கள்</string>
-    <string name="tomato_foss_desc">இந்த பதிப்பில் உள்ள அனைத்து அம்சங்களும் திறக்கப்பட்டுள்ளன. எனது செயலி உங்கள் வாழ்க்கையில் ஒரு மாற்றத்தை ஏற்படுத்தியிருந்தால், தயவுசெய்து %1$s இல் நன்கொடை அளிப்பதன் மூலம் எனக்கு ஆதரவளிக்குமாறு கேட்டுக்கொள்கிறேன்.</string>
-    <string name="tomato_plus_desc">டொமேட்டோ+ மூலம் மேலும் தனிப்பயனாக்கவும்</string>
+    <string name="biodeck_foss_desc">இந்த பதிப்பில் உள்ள அனைத்து அம்சங்களும் திறக்கப்பட்டுள்ளன. எனது செயலி உங்கள் வாழ்க்கையில் ஒரு மாற்றத்தை ஏற்படுத்தியிருந்தால், தயவுசெய்து %1$s இல் நன்கொடை அளிப்பதன் மூலம் எனக்கு ஆதரவளிக்குமாறு கேட்டுக்கொள்கிறேன்.</string>
+    <string name="biodeck_plus_desc">டொமேட்டோ+ மூலம் மேலும் தனிப்பயனாக்கவும்</string>
     <string name="total">மொத்தம்</string>
     <string name="undo">செயலை ரத்துசெய்</string>
     <string name="up_next">அடுத்து வருவது</string>
@@ -144,9 +144,9 @@
     <string name="infinite_focus">கால வரையற்ற ஃபோகஸ்</string>
     <string name="settings_infinite_focus_tip">எல்லையற்ற ஃபோகஸ் முறையை தொடங்க டைமர் கடிகாரத்தை சில நொடிகள் அழுத்தவும்</string>
     <string name="cancel">ரத்து செய்</string>
-    <string name="quit_tomato">நிறுத்து</string>
+    <string name="quit_biodeck">நிறுத்து</string>
     <string name="default_name">இயல்புநிலை</string>
-    <string name="open_tomato">திற தக்காளி</string>
+    <string name="open_biodeck">திற தக்காளி</string>
     <string name="shape">வடிவம்</string>
     <string name="advanced">மேம்பட்ட</string>
     <string name="topics">தலைப்புகள்</string>

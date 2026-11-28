@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ Copyright (c) 2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - Material 3 biology learning and focus companion.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   -->
 
 <!-- Generated from fastlane/metadata/android by linux/generate-metadata.py -->
 
 <component type="desktop-application">
-    <id>org.nsh07.pomodoro</id>
+    <id>org.biodeck</id>
 
 @NAMES@
 
@@ -28,20 +28,20 @@
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0-or-later</project_license>
 
-    <developer id="org.nsh07">
-        <name>Nishant Mishra</name>
+    <developer id="org.biodeck">
+        <name>BioDeck Contributors</name>
     </developer>
 
 @DESCRIPTIONS@
 
-    <launchable type="desktop-id">org.nsh07.pomodoro.desktop</launchable>
+    <launchable type="desktop-id">org.biodeck.desktop</launchable>
 
-    <url type="homepage">https://github.com/nsh07/Tomato</url>
-    <url type="bugtracker">https://github.com/nsh07/Tomato/issues</url>
-    <url type="vcs-browser">https://github.com/nsh07/Tomato</url>
-    <url type="donation">https://coff.ee/nsh07</url>
-    <url type="translate">https://hosted.weblate.org/engage/tomato/</url>
-    <url type="contribute">https://github.com/nsh07/Tomato</url>
+    <url type="homepage">https://github.com/phoenixdevellopment75-web/BioDeck</url>
+    <url type="bugtracker">https://github.com/phoenixdevellopment75-web/BioDeck/issues</url>
+    <url type="vcs-browser">https://github.com/phoenixdevellopment75-web/BioDeck</url>
+    <url type="donation">https://github.com/phoenixdevellopment75-web/BioDeck</url>
+    <url type="translate">https://github.com/phoenixdevellopment75-web/BioDeck</url>
+    <url type="contribute">https://github.com/phoenixdevellopment75-web/BioDeck</url>
 
     <content_rating type="oars-1.1" />
 

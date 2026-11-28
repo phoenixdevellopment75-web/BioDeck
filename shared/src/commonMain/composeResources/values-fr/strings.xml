@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (c) 2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - a minimalist pomodoro timer for Android.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   --><resources>
     <string name="start">Démarrer</string>
@@ -77,20 +77,20 @@
     <string name="dnd_desc">Activer le mode ne pas déranger pendant un minuteur de concentration</string>
     <string name="dynamic_color">Couleur dynamique</string>
     <string name="dynamic_color_desc">Adapter les couleurs à celles de votre fond d\u0027écran</string>
-    <string name="tomato_foss_desc">Toutes les fonctionnalités sont déverrouillées dans cette version. Si mon application a fait une différence dans votre vie, veuillez envisager de me soutenir en faisant un don sur %1$s.</string>
-    <string name="app_name_plus" translatable="false">Tomato+</string>
-    <string name="get_plus">Obtenir Tomato+</string>
-    <string name="tomato_foss" translatable="false">Tomato FOSS</string>
+    <string name="biodeck_foss_desc">Toutes les fonctionnalités sont déverrouillées dans cette version. Si mon application a fait une différence dans votre vie, veuillez envisager de me soutenir en faisant un don sur %1$s.</string>
+    <string name="app_name_plus" translatable="false">BioDeck+</string>
+    <string name="get_plus">Obtenir BioDeck+</string>
+    <string name="biodeck_foss" translatable="false">BioDeck FOSS</string>
     <string name="language">Langue</string>
     <string name="choose_language">Choisissez la langue</string>
     <string name="rate_on_google_play">Noter sur Google Play</string>
     <string name="selected">Selectionné</string>
-    <string name="help_with_translation">Aidez à traduire Tomato</string>
+    <string name="help_with_translation">Aidez à traduire BioDeck</string>
     <string name="timer_settings_reset_info">Réinitialiser le timer pour pouvoir changer les paramètres</string>
     <string name="bmc_desc">Soutenez-moi avec un petit don</string>
-    <string name="tomato_plus_desc">Personnalisez plus avec Tomato+</string>
+    <string name="biodeck_plus_desc">Personnalisez plus avec BioDeck+</string>
     <string name="about">À propos</string>
-    <string name="help_with_translation_desc">Traduire Tomato dans votre langue</string>
+    <string name="help_with_translation_desc">Traduire BioDeck dans votre langue</string>
     <string name="rate_on_google_play_desc">Vous avez aimé l\u0027appli ? Écrivez un avis !</string>
     <string name="license">Licence</string>
     <string name="media_volume_for_alarm">Mode casque</string>
@@ -146,7 +146,7 @@
     <string name="infinite">Infini</string>
     <string name="infinite_focus">Concentration infinie</string>
     <string name="settings_infinite_focus_tip">Appuyez longuement sur l\u0027horloge du minuteur pour activer le mode de concentration infinie</string>
-    <string name="open_tomato">Ouvrir Tomato</string>
-    <string name="quit_tomato">Quitter Tomato</string>
+    <string name="open_biodeck">Ouvrir BioDeck</string>
+    <string name="quit_biodeck">Quitter BioDeck</string>
     <string name="advanced">Avancé</string>
 </resources>

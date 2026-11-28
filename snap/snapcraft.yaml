@@ -1,8 +1,8 @@
-name: tomato
+name: biodeck
 
-contact: nishant.28@outlook.com
+contact: support@biodeck.org
 
-adopt-info: tomato
+adopt-info: biodeck
 
 base: core22
 confinement: strict
@@ -14,10 +14,10 @@ architectures:
     build-for: [ amd64 ]
 
 apps:
-  tomato:
-    command: bin/tomato-launch
-    common-id: org.nsh07.pomodoro
-    desktop: usr/share/applications/org.nsh07.pomodoro.desktop
+  biodeck:
+    command: bin/biodeck-launch
+    common-id: org.biodeck
+    desktop: usr/share/applications/org.biodeck.desktop
     extensions: [ gnome ]
     # desktop, desktop-legacy, gsettings, opengl, wayland and x11 come from the
     # gnome extension
@@ -27,10 +27,10 @@ apps:
       - home
 
 parts:
-  tomato:
+  biodeck:
     plugin: nil
     source: .
-    parse-info: [ usr/share/metainfo/org.nsh07.pomodoro.metainfo.xml ]
+    parse-info: [ usr/share/metainfo/org.biodeck.metainfo.xml ]
     build-packages:
       - openjdk-21-jdk-headless
       - python3
@@ -42,16 +42,16 @@ parts:
       ./gradlew :desktopApp:createReleaseDistributable
 
       # Install the distributable
-      mkdir -p $CRAFT_PART_INSTALL/opt/tomato
-      cp -r desktopApp/build/compose/binaries/main-release/app/Tomato/* $CRAFT_PART_INSTALL/opt/tomato/
+      mkdir -p $CRAFT_PART_INSTALL/opt/biodeck
+      cp -r desktopApp/build/compose/binaries/main-release/app/BioDeck/* $CRAFT_PART_INSTALL/opt/biodeck/
 
       # Create launcher script
       mkdir -p $CRAFT_PART_INSTALL/bin
-      cat > $CRAFT_PART_INSTALL/bin/tomato-launch << 'EOF'
+      cat > $CRAFT_PART_INSTALL/bin/biodeck-launch << 'EOF'
       #!/bin/sh
-      exec $SNAP/opt/tomato/bin/Tomato "$@"
+      exec $SNAP/opt/biodeck/bin/BioDeck "$@"
       EOF
-      chmod +x $CRAFT_PART_INSTALL/bin/tomato-launch
+      chmod +x $CRAFT_PART_INSTALL/bin/biodeck-launch
 
       # Install the desktop entry and AppStream metadata
       python3 linux/generate-metadata.py --output-dir $CRAFT_PART_INSTALL/usr/share
@@ -59,8 +59,8 @@ parts:
       # Install the icon, both for the desktop entry and for snapd's icon cache
       icon=shared/src/jvmMain/composeResources/drawable/logo.png
       install -Dm644 $icon \
-        $CRAFT_PART_INSTALL/usr/share/icons/hicolor/512x512/apps/org.nsh07.pomodoro.png
+        $CRAFT_PART_INSTALL/usr/share/icons/hicolor/512x512/apps/org.biodeck.png
       install -Dm644 $icon \
-        $CRAFT_PART_INSTALL/meta/gui/icons/hicolor/512x512/apps/org.nsh07.pomodoro.png
+        $CRAFT_PART_INSTALL/meta/gui/icons/hicolor/512x512/apps/org.biodeck.png
 
       craftctl set version="$(sed -n 's/^app-versionName = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"

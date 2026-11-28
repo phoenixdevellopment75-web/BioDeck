@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (c) 2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - a minimalist pomodoro timer for Android.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   --><resources>
     <string name="alarm">Alarm</string>
@@ -75,10 +75,10 @@
     <string name="sound">Geluid</string>
     <string name="dnd">Niet Storen</string>
     <string name="dnd_desc">Niet Storen inschakelen bij het gebruik van een Focus timer</string>
-    <string name="get_plus">Koop Tomato+</string>
+    <string name="get_plus">Koop BioDeck+</string>
     <string name="dynamic_color">Dynamische kleuren</string>
     <string name="dynamic_color_desc">Pas thema kleuren aan op basis van je achtergrond</string>
-    <string name="tomato_foss_desc">Alle functies zijn ontgrendeld in deze versie. Als mijn app een verschil heeft kunnen maken in je leven, overweeg alstublieft om me te ondersteunen door te doneren op %1$s.</string>
+    <string name="biodeck_foss_desc">Alle functies zijn ontgrendeld in deze versie. Als mijn app een verschil heeft kunnen maken in je leven, overweeg alstublieft om me te ondersteunen door te doneren op %1$s.</string>
     <string name="language">Taal</string>
     <string name="choose_language">Taal kiezen</string>
     <string name="rate_on_google_play">Beoordelen op Google Play</string>

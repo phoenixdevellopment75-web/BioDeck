@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (c) 2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - a minimalist pomodoro timer for Android.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   --><resources xmlns:tools="http://schemas.android.com/tools">
     <string name="alarm">Alarma</string>
@@ -40,8 +40,8 @@
     <string name="exit">Sortir</string>
     <string name="focus">Concentració</string>
     <string name="focus_per_day_avg">concentració per dia (mitjana)</string>
-    <string name="get_plus">Aconsegueix Tomato+</string>
-    <string name="help_with_translation">Ajuda a traduir Tomato</string>
+    <string name="get_plus">Aconsegueix BioDeck+</string>
+    <string name="help_with_translation">Ajuda a traduir BioDeck</string>
     <string name="hours_and_minutes_format">%1$dh %2$dm</string>
     <string name="hours_format">%1$dh</string>
     <string name="language">Idioma</string>
@@ -83,16 +83,16 @@
     <string name="timer_session_count">%1$d de %2$d</string>
     <string name="timer_settings_reset_info">Restableix el temporitzador per canviar la configuració</string>
     <string name="today">Avui</string>
-    <string name="tomato_foss_desc">Totes les funcions estan desbloquejades en aquesta versió. Si la meva aplicació ha marcat una diferència a la teva vida, considera donar-me suport fent una donació a %1$s.</string>
+    <string name="biodeck_foss_desc">Totes les funcions estan desbloquejades en aquesta versió. Si la meva aplicació ha marcat una diferència a la teva vida, considera donar-me suport fent una donació a %1$s.</string>
     <string name="up_next">A continuació</string>
     <string name="up_next_notification">A continuació: %1$s (%2$s)</string>
     <string name="vibrate">Vibració</string>
     <string name="vibrate_desc">Vibra quan s\u0027acaba un temporitzador</string>
     <string name="about">Sobre</string>
-    <string name="help_with_translation_desc">Tradueix Tomato al teu idioma</string>
+    <string name="help_with_translation_desc">Tradueix BioDeck al teu idioma</string>
     <string name="rate_on_google_play_desc">T\u0027ha agradat l\u0027aplicació? Escriu una ressenya!</string>
     <string name="bmc_desc">Ajuda\u0027m amb una petita donació</string>
-    <string name="tomato_plus_desc">Personalitza\u0027l encara més amb Tomato+</string>
+    <string name="biodeck_plus_desc">Personalitza\u0027l encara més amb BioDeck+</string>
     <string name="license">Llicència</string>
     <string name="media_volume_for_alarm">Mode d\u0027auriculars</string>
     <string name="media_volume_for_alarm_desc">Només es reprodueix amb auriculars. Si els auriculars estan desconnectats, l\u0027alarma es reprodueix per l\u0027altaveu al volum multimèdia.</string>

@@ -1,17 +1,17 @@
 <!--
-  ~ Copyright (c) 2025-2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - a minimalist pomodoro timer for Android.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   -->
 
@@ -22,8 +22,8 @@
     <string name="alarm_sound">Alarm sound</string>
     <string name="always_on_display">Always On Display</string>
     <string name="always_on_display_desc">Tap anywhere when viewing the timer to switch to AOD mode</string>
-    <string name="app_name">Tomato</string>
-    <string name="app_name_plus">Tomato+</string>
+    <string name="app_name">BioDeck</string>
+    <string name="app_name_plus">BioDeck+</string>
     <string name="appearance">Appearance</string>
     <string name="auto_start_next_timer">Auto start next timer</string>
     <string name="auto_start_next_timer_desc">Start next timer after stopping an alarm</string>
@@ -62,9 +62,9 @@
     <string name="focus_history_heatmap_desc">Focus history of the past year. Deeper colors represent a longer duration. Days are grouped by month. Tap on a day for more info.</string>
     <string name="focus_per_day_avg">focus per day (avg)</string>
     <string name="gap">Gap</string>
-    <string name="get_plus">Get Tomato+</string>
-    <string name="help_with_translation">Help translate Tomato</string>
-    <string name="help_with_translation_desc">Translate Tomato into your language</string>
+    <string name="get_plus">Get BioDeck+</string>
+    <string name="help_with_translation">Help translate BioDeck</string>
+    <string name="help_with_translation_desc">Translate BioDeck into your language</string>
     <string name="history_widget_desc">See a chart of the focus durations of the past few days. The number of days displayed depends on the size of the widget.</string>
     <string name="hours_and_minutes_format">%1$dh %2$dm</string>
     <string name="hours_format">%1$dh</string>
@@ -85,8 +85,8 @@
     <string name="more_info">More info</string>
     <string name="now_bar">Now Bar</string>
     <string name="ok">OK</string>
-    <string name="open_tomato">Open Tomato</string>
-    <string name="quit_tomato">Quit Tomato</string>
+    <string name="open_biodeck">Open BioDeck</string>
+    <string name="quit_biodeck">Quit BioDeck</string>
     <string name="pause">Pause</string>
     <string name="paused">Paused</string>
     <string name="play">Play</string>
@@ -127,9 +127,9 @@
     <string name="timer_settings_reset_info">Reset the timer to change settings</string>
     <string name="today">Today</string>
     <string name="today_widget_desc">Today\u0027s focus stats</string>
-    <string name="tomato_foss">Tomato FOSS</string>
-    <string name="tomato_foss_desc">All features are unlocked in this version. If my app made a difference in your life, please consider supporting me by donating on %1$s.</string>
-    <string name="tomato_plus_desc">Customize further with Tomato+</string>
+    <string name="biodeck_foss">BioDeck FOSS</string>
+    <string name="biodeck_foss_desc">All features are unlocked in this version. If my app made a difference in your life, please consider supporting me by donating on %1$s.</string>
+    <string name="biodeck_plus_desc">Customize further with BioDeck+</string>
     <string name="total">total</string>
     <string name="undo">Undo</string>
     <string name="up_next">Up next</string>
@@ -181,4 +181,32 @@
     <string name="chartreuse">Chartreuse</string>
     <string name="yellow">Yellow</string>
     <string name="orange">Orange</string>
+    <string name="learn">Learn</string>
+    <string name="practice">Practice</string>
+    <string name="quizzes">Quizzes</string>
+    <string name="error_log">Error Log</string>
+    <string name="reading_mode">Reading Mode</string>
+    <string name="start_practice">Start Practice</string>
+    <string name="welcome_to_biodeck">Welcome to BioDeck</string>
+    <string name="onboarding_subtitle">Your Personal Biology Learning &amp; Focus Companion</string>
+    <string name="enter_username">Enter your name</string>
+    <string name="username_hint">Your name or handle</string>
+    <string name="username_error">Name cannot be empty</string>
+    <string name="get_started">Get Started</string>
+    <string name="daily_study_goal">Daily Study Goal</string>
+    <string name="study_mode_preference">Study Mode</string>
+    <string name="timed_exam_mode">Timed Exam Mode</string>
+    <string name="tutor_mode">Tutor Mode (Instant Feedback)</string>
+    <string name="sync_curriculum">Sync Curriculum</string>
+    <string name="syncing_with_libretexts">Syncing with bio.libretexts.org...</string>
+    <string name="review_incorrect_answers">Review Incorrect Answers</string>
+    <string name="retry_practice">Practice Missed Questions</string>
+    <string name="mastery_score">Mastery Score</string>
+    <string name="overall_biology_mastery">Biology Mastery</string>
+    <string name="continue_learning">Continue Learning</string>
+    <string name="plant_of_the_day">Plant of the Day</string>
+    <string name="featured_topics">Featured Units</string>
+    <string name="explore_biology">Explore Biology</string>
+    <string name="good_morning">Good morning</string>
+    <string name="welcome_back">Welcome back</string>
 </resources>

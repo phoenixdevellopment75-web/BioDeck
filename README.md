@@ -1,162 +1,78 @@
 <div align="center">
-  <img src="fastlane/metadata/android/en-US/images/featureGraphic.png">
 
-## About
+# BioDeck
 
-Tomato is a minimalist Pomodoro timer for Android based on Material 3 Expressive.
+**Material 3 Expressive Biology Learning, Structured Revision & Focus Companion**
 
-</div>
-
-<div align="center">
-
-<a href="https://hosted.weblate.org/engage/tomato/?utm_source=widget">
-  <img src="https://img.shields.io/weblate/progress/tomato?logo=weblate&labelColor=1a1a1a&color=2ecba9">
-</a>
-<a href="https://github.com/nsh07/tomato/releases/latest">
-  <img src="https://img.shields.io/github/v/release/nsh07/tomato?logo=github&labelColor=1a1a1a">
-</a>
-<a href="https://f-droid.org/packages/org.nsh07.pomodoro">
-  <img src="https://img.shields.io/f-droid/v/org.nsh07.pomodoro?logo=f-droid&labelColor=1a1a1a">
-</a>
-<a href="https://github.com/nsh07/tomato/blob/main/LICENSE">
-  <img src="https://img.shields.io/github/license/nsh07/tomato?logo=gnu&color=blue&labelColor=1a1a1a">
-</a>
-<a href="https://discord.gg/MHhBQcxHu6">
-  <img src=https://img.shields.io/discord/1455603400254292196?logo=discord&label=Discord&labelColor=1a1a1a&color=5865F2>
-</a>
-
-<p>
-  <a href="https://play.google.com/store/apps/details?id=org.nsh07.pomodoro">
-    <img src=".github/repo_photos/googleplay.png" width="200">
-  </a>
-  <a href="https://f-droid.org/packages/org.nsh07.pomodoro">
-      <img src="https://f-droid.org/badge/get-it-on.png" width="200">
-  </a>
-  <a href="https://apt.izzysoft.de/fdroid/index/apk/org.nsh07.pomodoro">
-    <img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" width="200">
-  </a>
-</p>
-<p>
-  <a href="https://hosted.weblate.org/engage/tomato/">
-    <img src="https://hosted.weblate.org/widget/tomato/287x66-black.png" alt="Translation status" />
-  </a>
-</p>
-
-<br/>
-
-> *"It just might be the best looking timer app that I've ever seen"*
-
-\- [*HowToMen* on YouTube](https://www.youtube.com/watch?v=iwvHk4SUrMQ&t=280s)
-
-<br/>
-
-> *"... an app to support this habit helps me stay focused and get things done. Currently, that app
-is Tomato."*
-
-\- [*Android
-Authority*](https://www.androidauthority.com/best-new-android-apps-october-2025-3602966/)
-
-<br/>
+[![Multiplatform Build CI](https://github.com/phoenixdevellopment75-web/BioDeck/actions/workflows/android.yml/badge.svg?branch=beta-1)](https://github.com/phoenixdevellopment75-web/BioDeck/actions/workflows/android.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 </div>
 
-## Screenshots
+BioDeck is a cross-platform study companion engineered with Kotlin Multiplatform and Jetpack / Compose Multiplatform following the **Material 3 Expressive (Material You)** design guidelines. It combines curriculum-aligned biology revision notes sourced from `bio.libretexts.org`, distraction-free reading with an integrated study Pomodoro timer, a custom practice test engine with instant feedback and timed exam modes, automatic error-log remediation, and detailed mastery analytics.
 
-<p align="center" width="100%">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="25%">
-</p>
+---
 
-### Features
+## Key Features
 
-- Minimalist UI based on the latest Material 3 Expressive guidelines
-- Detailed statistics of work/study times in an easy to understand manner
-    - Stats for the current day visible at a glance
-    - Stats for the last week and last month shown in an easy to read, clean graph
-    - Additional stats for last week and month showing at what time of the day you're the most
-      productive
-- Customizable timer parameters
-- Support for Now Bar/Live Updates on Android 16 and later
+- **Material 3 Expressive UI & Physics:** Fluid spring animations, dynamic tonal palettes (sage, cream, soft lilac, ice blue), and shape morphing without synthetic gradients.
+- **Onboarding & Personalization:** Streamlined first-launch setup with username personalization and study goal configuration.
+- **Curriculum & Offline Content Sync:** Structured biology lessons, summaries, and verified practice questions sourced from `bio.libretexts.org`, cached locally for seamless offline study.
+- **Distraction-Free Reading Mode:** Adjustable typography, line spacing, paper themes (Light, Sepia, Dark), progress tracking, and a floating pill toolbar with integrated focus countdown.
+- **Integrated Pomodoro Focus Engine:** Ambient timer controls, topic tagging, customizable work/break intervals, and study session logging tied directly to biology units.
+- **Custom Practice Engine:**
+  - Topic and chapter filtering
+  - Flexible question counts
+  - Timed Exam Mode vs. Immediate Feedback Tutor Mode
+  - Full answer explanations and bookmarking
+  - Error-log review system with targeted re-practice for missed questions
+- **Analytics & Mastery Reports:** Real-time study time breakdown by biology system, question accuracy trends, daily study streaks, and biological systems mastery tracking.
 
-## Translation
+---
 
-This project is [available on Hosted Weblate](https://hosted.weblate.org/engage/tomato/) for
-translation.
+## Architecture & Technology Stack
 
-You can contribute to this project even if you are not a developer by helping in
-translating this project into languages you know.
+- **UI Framework:** Compose Multiplatform (Android & Desktop) with Material 3 Expressive
+- **Dependency Injection:** Koin
+- **Database & Persistence:** AndroidX Room with SQLite
+- **Dynamic Theming:** MaterialKolor & Material 3 Expressive Shapes
+- **Data Visualization:** Vico Multiplatform Charting
+- **Build System:** Gradle 9.7 with Kotlin 2.4 & Java 25 / 17
 
-<a href="https://hosted.weblate.org/engage/tomato/">
-<img src="https://hosted.weblate.org/widget/tomato/horizontal-auto.svg" alt="Translation status" />
-</a>
+---
 
-## Download
+## Building from Source
 
-- **Google Play Store** (recommended): Tomato is available on the Google Play Store.
-  [You can download it through this link](https://play.google.com/store/apps/details?id=org.nsh07.pomodoro).
-- **F-Droid** (recommended): Tomato is available on the official F-Droid repository. Simply open
-  your preferred F-Droid app and search for Tomato. Updates on F-Droid are generally a week late. To
-  get faster updates, you can install it through
-  the [IzzyOnDroid repository](https://apt.izzysoft.de/fdroid/).
-- **GitHub releases**: Alternatively, you can manually download and install APKs from
-  the [Releases](https://github.com/nsh07/Tomato/releases/latest) section of this repo (This method
-  is not recommended, use Google Play/F-Droid instead).
+### Prerequisites
+- JDK 25 or 21 (Temurin recommended)
+- Android SDK (compileSdk 37) for Android targets
+- Git
 
-> [!TIP]
-> To [verify](https://developer.android.com/studio/command-line/apksigner#usage-verify) the APK
-> downloaded from GitHub, use the following signing certificate fingerprints:
-> ```
->   SHA1: B1:4E:17:93:11:E8:DB:D5:35:EF:8D:E9:FB:8F:FF:08:F8:EC:65:08
-> SHA256: 07:BE:F3:05:81:BA:EE:8F:45:EC:93:E4:7E:E6:8E:F2:08:74:E5:0E:F5:70:9C:78:B2:EE:67:AC:86:BE:4C:3D
-> ```
-> The SHA256 and MD5 hashes of the individual APK files are also available in the `checksum.txt`
-> file for each release.
+### Build Instructions
 
-## Donate
+```bash
+# Clone the repository
+git clone https://github.com/phoenixdevellopment75-web/BioDeck.git
+cd BioDeck
 
-You can support Tomato's development
-through [my GitHub Sponsors page](https://github.com/sponsors/nsh07)
-or [my BuyMeACoffee page](https://coff.ee/nsh07):
+# Switch to the beta-1 branch
+git checkout beta-1
 
-<a href="https://github.com/sponsors/nsh07">
-  <img src=".github/repo_photos/sponsors.png" width="128px">
-</a>
-<a href="https://coff.ee/nsh07">
-  <img src=".github/repo_photos/bmc_qr.png" width="128px">
-</a>
+# Compile shared multiplatform module
+./gradlew :shared:compileKotlinJvm
 
-### Members and Sponsors
+# Run multiplatform test suite
+./gradlew :shared:allTests :shared:testAndroidHostTest
 
-- Shun Min Chang ([@jack24254029](https://github.com/jack24254029) on GitHub)
-- Chinedu Oji (on BuyMeACoffee)
-- Zach Alden (on BuyMeACoffee)
+# Build Android Debug APK
+./gradlew assembleFossDebug
 
-## Special Thanks
+# Run Desktop App
+./gradlew :desktopApp:run
+```
 
-Many thanks to Dimu ([@pdimu](https://github.com/pdimu) on GitHub) for helping design multiple features starting with version 2.0.
+---
 
-This app was made possible by these awesome libraries:
+## License
 
-### All platforms
-
-- [FileKit](https://filekit.mintlify.app/introduction) - Cross-platform file operations for Kotlin
-  Multiplatform
-- [MaterialKolor](https://github.com/jordond/materialkolor) - Dynamic Material 3 color schemes
-- [Room](https://developer.android.com/jetpack/androidx/releases/room) - SQLite Database
-- [Vico](https://guide.vico.patrykandpatrick.com/) - Powerful and extensible multiplatform chart
-  library
-
-### Desktop
-
-- [Java Audio Stack](https://github.com/bowbahdoe/java-audio-stack) - Repackaged and modularized
-  com.googlecode.soundlibs libraries
-
-### Fonts
-
-- [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) by
-  Google<br/><img src=".github/repo_photos/google-sans-flex.jpg" width="400">
-
-## Star History
-
-Please give this repo a star if you liked my work
-
-[![Star History Chart](https://app.repohistory.com/api/svg?repo=nsh07/Tomato&type=Date&background=F9FAEF&color=4C662B)](https://app.repohistory.com/star-history)
+BioDeck is licensed under the [GNU General Public License v3.0](LICENSE).

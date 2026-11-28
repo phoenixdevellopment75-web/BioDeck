@@ -1,17 +1,17 @@
 /*
- * Copyright (c) 2026 Nishant Mishra
+ * Copyright (c) 2026 BioDeck Contributors
  *
- * This file is part of Tomato - a minimalist pomodoro timer for Android.
+ * This file is part of BioDeck - Material 3 biology learning and focus companion.
  *
- * Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+ * BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
  * General Public License as published by the Free Software Foundation, either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tomato.
+ * You should have received a copy of the GNU General Public License along with BioDeck.
  * If not, see <https://www.gnu.org/licenses/>.
  */
 
@@ -35,14 +35,14 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "org.nsh07.pomodoro.MainKt"
+        mainClass = "org.biodeck.MainKt"
 
         nativeDistributions {
-            packageName = "Tomato"
+            packageName = "BioDeck"
             packageVersion = libs.versions.app.versionName.get()
-            description = "Minimalist, data-oriented pomodoro timer"
-            copyright = "Copyright (c) 2025-2026 Nishant Mishra"
-            vendor = "Nishant Mishra"
+            description = "BioDeck Biology Learning and Focus Companion"
+            copyright = "Copyright (c) 2026 BioDeck Contributors"
+            vendor = "BioDeck"
             licenseFile.set(project.file("../LICENSE"))
 
             targetFormats(
@@ -63,7 +63,7 @@ compose.desktop {
                 appRelease = ogVersionCode
                 appCategory = "TIMER"
 
-                debMaintainer = "nishant.28@outlook.com"
+                debMaintainer = "support@biodeck.org"
                 debPackageVersion = ogVersionName.replace('-', '~')
 
                 rpmLicenseType = "GPLv3"
@@ -71,13 +71,13 @@ compose.desktop {
             }
             macOS {
                 iconFile = project.file("src/main/logo.icns")
-                bundleID = "org.nsh07.pomodoro"
+                bundleID = "org.biodeck"
                 appCategory = "public.app-category.productivity"
                 packageVersion = getNativePackageVersion(ogVersionName, ogVersionCode)
             }
             windows {
                 iconFile = project.file("src/main/logo.ico")
-                description = "Tomato"
+                description = "BioDeck"
                 console = false
                 dirChooser = true
                 perUserInstall = true

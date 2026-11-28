@@ -1,0 +1,12 @@
+# Generated from fastlane/metadata/android by linux/generate-metadata.py
+[Desktop Entry]
+Type=Application
+@NAMES@
+@COMMENTS@
+Exec=biodeck
+Icon=org.biodeck
+Terminal=false
+StartupNotify=true
+StartupWMClass=org-biodeck-MainKt
+Categories=Education;Science;Utility;Clock;
+Keywords=biology;education;study;notes;practice;pomodoro;timer;focus;productivity;

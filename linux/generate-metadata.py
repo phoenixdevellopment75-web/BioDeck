@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 #
-# Copyright (c) 2026 Nishant Mishra
+# Copyright (c) 2026 BioDeck Contributors
 #
-# This file is part of Tomato - a minimalist pomodoro timer for Android.
+# This file is part of BioDeck - Material 3 biology learning and focus companion.
 #
-# Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+# BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
 # General Public License as published by the Free Software Foundation, either version 3 of the
 # License, or (at your option) any later version.
 #
-# Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+# BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
 # the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
 # Public License for more details.
 #
-# You should have received a copy of the GNU General Public License along with Tomato.
+# You should have received a copy of the GNU General Public License along with BioDeck.
 # If not, see <https://www.gnu.org/licenses/>.
 #
 """Generate the Linux packaging metadata from the fastlane metadata.
@@ -23,8 +23,8 @@ Weblate) and the per-release changelogs. This script renders it into the two
 files Linux packaging consumes, and is run by both the Flatpak manifest and
 snapcraft.yaml during the build:
 
-  <output-dir>/metainfo/org.nsh07.pomodoro.metainfo.xml   (AppStream)
-  <output-dir>/applications/org.nsh07.pomodoro.desktop    (desktop entry)
+  <output-dir>/metainfo/org.biodeck.metainfo.xml   (AppStream)
+  <output-dir>/applications/org.biodeck.desktop    (desktop entry)
 
 Usage:
     python3 linux/generate-metadata.py --output-dir /app/share
@@ -38,14 +38,14 @@ import re
 import sys
 from html.parser import HTMLParser
 
-APP_ID = "org.nsh07.pomodoro"
+APP_ID = "org.biodeck"
 
 # fastlane locale used as the untranslated (C locale) source text.
 SOURCE_LOCALE = "en-US"
 
 # AppStream only accepts absolute URLs for screenshots.
 SCREENSHOT_BASE_URL = (
-    "https://raw.githubusercontent.com/nsh07/Tomato/main"
+    "https://raw.githubusercontent.com/phoenixdevellopment75-web/BioDeck/beta-1"
     "/fastlane/metadata/android/{locale}/images/phoneScreenshots/{name}"
 )
 
@@ -624,7 +624,7 @@ def main():
         render_screenshots(metadata_dir),
         render_releases(releases),
     )
-    desktop = render_desktop(os.path.join(here, "tomato.desktop.in"), entries)
+    desktop = render_desktop(os.path.join(here, "biodeck.desktop.in"), entries)
 
     write(os.path.join(args.output_dir, "metainfo", "%s.metainfo.xml" % APP_ID), metainfo)
     write(

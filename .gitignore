@@ -4,6 +4,8 @@
 .kotlin
 build
 /local.properties
+Inspirations/
+*.py
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -16,3 +18,5 @@ build
 .externalNativeBuild
 .cxx
 local.properties
+Inspirations/
+*.py

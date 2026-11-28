@@ -25,7 +25,7 @@
     <string name="exit">Sair</string>
     <string name="focus">Focar</string>
     <string name="focus_per_day_avg">foco por dia (média)</string>
-    <string name="get_plus">Obtenha o Tomato+</string>
+    <string name="get_plus">Obtenha o BioDeck+</string>
     <string name="language">Idioma</string>
     <string name="last_month">Último mês</string>
     <string name="last_week">Última semana</string>
@@ -63,7 +63,7 @@
     <string name="timer_progress">Progresso do timer</string>
     <string name="timer_session_count">%1$d de %2$d</string>
     <string name="today">Hoje</string>
-    <string name="tomato_foss_desc">Todos os recursos estão desbloqueados nesta versão. Se a minha app fez uma diferença na sua vida, considere apoiar-me a fazer uma doação em %1$s.</string>
+    <string name="biodeck_foss_desc">Todos os recursos estão desbloqueados nesta versão. Se a minha app fez uma diferença na sua vida, considere apoiar-me a fazer uma doação em %1$s.</string>
     <string name="up_next">Próximo</string>
     <string name="up_next_notification">A seguir: %1$s (%2$s)</string>
     <string name="vibrate">Vibração</string>

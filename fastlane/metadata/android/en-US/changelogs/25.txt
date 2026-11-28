@@ -1,4 +1,4 @@
-Tomato now has a Discord server! Join by clicking the Discord icon in the About screen.
+BioDeck now has a Discord server! Join by clicking the Discord icon in the About screen.
 
 New features:
 - Added 2 new home screen widgets

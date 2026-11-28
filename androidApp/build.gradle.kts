@@ -1,17 +1,17 @@
 /*
- * Copyright (c) 2025-2026 Nishant Mishra
+ * Copyright (c) 2026 BioDeck Contributors
  *
- * This file is part of Tomato - a minimalist pomodoro timer for Android.
+ * This file is part of BioDeck - Material 3 biology learning and focus companion.
  *
- * Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+ * BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
  * General Public License as published by the Free Software Foundation, either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tomato.
+ * You should have received a copy of the GNU General Public License along with BioDeck.
  * If not, see <https://www.gnu.org/licenses/>.
  */
 
@@ -37,7 +37,7 @@ tasks.withType(Test::class) {
 }
 
 android {
-    namespace = "org.nsh07.pomodoro"
+    namespace = "org.biodeck"
     compileSdk {
         version = release(libs.versions.app.targetSdk.get().toInt()) {
             minorApiLevel = libs.versions.app.minorApiLevel.get().toInt()
@@ -45,7 +45,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.nsh07.pomodoro"
+        applicationId = "org.biodeck"
 
         minSdk = libs.versions.app.minSdk.get().toInt()
         targetSdk = libs.versions.app.targetSdk.get().toInt()

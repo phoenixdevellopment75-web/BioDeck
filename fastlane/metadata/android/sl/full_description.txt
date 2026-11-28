@@ -1,6 +1,6 @@
-<i>Tomato</i> je minimalistični Pomodoro timer za Android, zasnovan na Material 3 Expressive.
+<i>BioDeck</i> je minimalistični Pomodoro timer za Android, zasnovan na Material 3 Expressive.
 
-Tomato je popolnoma brezplačen in open source za vedno. Izvorno kodo lahko najdete, prijavite napake ali predlagate nove funkcije na https://github.com/nsh07/Tomato
+BioDeck je popolnoma brezplačen in open source za vedno. Izvorno kodo lahko najdete, prijavite napake ali predlagate nove funkcije na https://github.com/phoenixdevellopment75-web/BioDeck
 
 <b>Funkcije:</b>
 - Enostaven in minimalističen uporabniški vmesnik, zasnovan po najnovejših smernicah Material 3 Expressive

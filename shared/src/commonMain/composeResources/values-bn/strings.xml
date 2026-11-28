@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (c) 2026 Nishant Mishra
+  ~ Copyright (c) 2026 BioDeck Contributors
   ~
-  ~ This file is part of Tomato - a minimalist pomodoro timer for Android.
+  ~ This file is part of BioDeck - a minimalist pomodoro timer for Android.
   ~
-  ~ Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
+  ~ BioDeck is free software: you can redistribute it and/or modify it under the terms of the GNU
   ~ General Public License as published by the Free Software Foundation, either version 3 of the
   ~ License, or (at your option) any later version.
   ~
-  ~ Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  ~ BioDeck is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
   ~ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
   ~ Public License for more details.
   ~
-  ~ You should have received a copy of the GNU General Public License along with Tomato.
+  ~ You should have received a copy of the GNU General Public License along with BioDeck.
   ~ If not, see <https://www.gnu.org/licenses/>.
   --><resources xmlns:tools="http://schemas.android.com/tools">
     <string name="alarm">আলার্ম</string>
@@ -40,8 +40,8 @@
     <string name="exit">বের হন</string>
     <string name="focus">মনোযোগ দিন</string>
     <string name="focus_per_day_avg">দৈনিক ফোকাস (গড়ে)</string>
-    <string name="get_plus">Tomato+ নিন</string>
-    <string name="help_with_translation">Tomato অনুবাদ করতে সাহায্য করুন</string>
+    <string name="get_plus">BioDeck+ নিন</string>
+    <string name="help_with_translation">BioDeck অনুবাদ করতে সাহায্য করুন</string>
     <string name="language">ভাষা</string>
     <string name="last_month">গত মাস</string>
     <string name="last_week">গত সপ্তাহ</string>
@@ -80,16 +80,16 @@
     <string name="timer_session_count">%2$d এর %1$d</string>
     <string name="timer_settings_reset_info">সেটিংস পরিবর্তন করতে টাইমার রিসেট দিন</string>
     <string name="today">আজকে</string>
-    <string name="tomato_foss_desc">সব ফিচার এই ভার্সন এ উন্মুক্ত। আমার অ্যাপ আপনার জীবনে পরিবর্তন এনে থাকলে, আমাকে %1$s এ অনুদান দিয়ে সমর্থন করুন</string>
+    <string name="biodeck_foss_desc">সব ফিচার এই ভার্সন এ উন্মুক্ত। আমার অ্যাপ আপনার জীবনে পরিবর্তন এনে থাকলে, আমাকে %1$s এ অনুদান দিয়ে সমর্থন করুন</string>
     <string name="up_next">এরপর</string>
     <string name="up_next_notification">এরপর: %1$s (%2$s)</string>
     <string name="vibrate">ভাইব্রেশন</string>
     <string name="vibrate_desc">টাইমার শেষ হলে ভাইব্রেট করবে</string>
     <string name="about">এবাউট</string>
-    <string name="help_with_translation_desc">আপনার ভাষায় Tomato অনুবাদ করুন</string>
+    <string name="help_with_translation_desc">আপনার ভাষায় BioDeck অনুবাদ করুন</string>
     <string name="rate_on_google_play_desc">অ্যাপটি পছন্দ হয়েছে? রিভিউ দিন!</string>
     <string name="bmc_desc">ছোট অনুদান দিয়ে সাহায্য করুন</string>
-    <string name="tomato_plus_desc">Tomato+ দিয়ে আরো কাস্টোমাইজ করুন</string>
+    <string name="biodeck_plus_desc">BioDeck+ দিয়ে আরো কাস্টোমাইজ করুন</string>
     <string name="license">লাইসেন্স</string>
     <string name="media_volume_for_alarm">হেডফোন মোড</string>
     <string name="media_volume_for_alarm_desc">শুধুমাত্র হেডফোন এ বাজে। হেডফোন ডিসকানেক্টেড হলে, স্পিকার দিয়ে এলার্ম বাজে মিডিয়া ভলিউম এ</string>
