@@ -10,6 +10,7 @@
 
 package org.biodeck.ui.onboarding
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 import org.biodeck.data.biology.BiologyRepository
 import org.biodeck.data.biology.QuizMode
 
+@Immutable
 data class OnboardingUiState(
     val username: String = "",
     val dailyGoalHours: Float = 2.0f,

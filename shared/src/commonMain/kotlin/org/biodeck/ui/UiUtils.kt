@@ -17,6 +17,12 @@
 
 package org.biodeck.ui
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -27,7 +33,11 @@ import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.occludingVerticalHingeBounds
 import androidx.compose.material3.adaptive.separatingVerticalHingeBounds
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.text.AnnotatedString
@@ -194,3 +204,26 @@ expect fun Modifier.androidSystemGestureExclusion(): Modifier
 expect fun htmlToAnnotatedString(html: String): AnnotatedString
 
 expect fun Modifier.hideCursor(): Modifier
+
+/**
+ * Hardware-accelerated tactile press-scale micro-interaction using Material Expressive spring physics.
+ */
+fun Modifier.pressScale(
+    interactionSource: InteractionSource? = null,
+    targetScale: Float = 0.97f
+): Modifier = composed {
+    val actualSource = interactionSource ?: remember { MutableInteractionSource() }
+    val isPressed by actualSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) targetScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "pressScale"
+    )
+    graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}

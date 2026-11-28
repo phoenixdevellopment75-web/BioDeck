@@ -58,6 +58,7 @@ import biodeck.shared.generated.resources.clear
 import biodeck.shared.generated.resources.flag
 import biodeck.shared.generated.resources.school
 import org.biodeck.data.biology.QuizResult
+import org.biodeck.ui.pressScale
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -181,11 +182,12 @@ fun QuizResultScreen(
                 if (result.missedQuestionIds.isNotEmpty()) {
                     Button(
                         onClick = onReviewErrors,
-                        shape = RoundedCornerShape(20.dp),
+                        shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = colorScheme.error),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(54.dp)
+                            .height(56.dp)
+                            .pressScale()
                     ) {
                         Icon(painterResource(Res.drawable.flag), null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -201,11 +203,12 @@ fun QuizResultScreen(
 
                 Button(
                     onClick = onRetake,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primary),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp)
+                        .height(56.dp)
+                        .pressScale()
                 ) {
                     Icon(painterResource(Res.drawable.school), null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -220,10 +223,11 @@ fun QuizResultScreen(
 
                 OutlinedButton(
                     onClick = onDone,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp)
+                        .height(56.dp)
+                        .pressScale()
                 ) {
                     Text("Done")
                 }
@@ -244,10 +248,10 @@ private fun MetricResultCard(
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        modifier = modifier
+        modifier = modifier.pressScale()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(18.dp)
         ) {
             Icon(
                 painter = painterResource(icon),

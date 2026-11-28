@@ -148,9 +148,9 @@ fun AppScreen(
     statsViewModel: StatsViewModel = koinViewModel(),
     biologyRepository: BiologyRepository = koinInject()
 ) {
-    val uiState by timerViewModel.timerState.collectAsStateWithLifecycle()
+    val timerMode by timerViewModel.timerMode.collectAsStateWithLifecycle()
+    val isAlarmRinging by timerViewModel.isAlarmRinging.collectAsStateWithLifecycle()
     val settingsState by settingsViewModel.settingsState.collectAsStateWithLifecycle()
-    val progress by timerViewModel.progress.collectAsStateWithLifecycle()
     val currentTopic by timerViewModel.currentTopic.collectAsStateWithLifecycle()
     val isPlus by settingsViewModel.isPlus.collectAsStateWithLifecycle()
     val onboardingCompleted by biologyRepository.isOnboardingCompleted().collectAsStateWithLifecycle(initialValue = null)
@@ -237,7 +237,7 @@ fun AppScreen(
                     SeededTheme(currentTopic.color) {
                         val colorScheme = colorScheme
                         val focusFraction by animateFloatAsState(
-                            if (uiState.timerMode == TimerMode.FOCUS) 0f else 1f
+                            if (timerMode == TimerMode.FOCUS) 0f else 1f
                         )
                         val primary = lerp(colorScheme.primary, colorScheme.tertiary, focusFraction)
                         val onPrimary =
@@ -520,8 +520,11 @@ fun AppScreen(
                                 )
                             }
 
+                            val timerState by timerViewModel.timerState.collectAsStateWithLifecycle()
+                            val progress by timerViewModel.progress.collectAsStateWithLifecycle()
+
                             TimerScreen(
-                                timerState = uiState,
+                                timerState = timerState,
                                 topics = topics,
                                 currentTopic = currentTopic,
                                 contentPadding = contentPadding,
@@ -539,7 +542,7 @@ fun AppScreen(
                                     .clickable(
                                         interactionSource = aodInteractionSource,
                                         onClick = {
-                                            if (!uiState.timerRunning)
+                                            if (!timerState.timerRunning)
                                                 timerViewModel.onAction(TimerAction.ToggleTimer)
                                             if (backStack.size < 2)
                                                 backStack.add(Screen.AOD)
@@ -550,8 +553,11 @@ fun AppScreen(
                         }
 
                         entry<Screen.AOD> {
+                            val timerState by timerViewModel.timerState.collectAsStateWithLifecycle()
+                            val progress by timerViewModel.progress.collectAsStateWithLifecycle()
+
                             AlwaysOnDisplay(
-                                timerState = uiState,
+                                timerState = timerState,
                                 secureAod = settingsState.secureAod,
                                 progress = { progress },
                                 modifier = if (isAODEnabled) Modifier
@@ -581,7 +587,7 @@ fun AppScreen(
         }
 
         AnimatedVisibility(
-            visible = uiState.alarmRinging,
+            visible = isAlarmRinging,
             enter = fadeIn(motionScheme.defaultEffectsSpec()) + slideInVertically(motionScheme.slowSpatialSpec()) { -it },
             exit = fadeOut(motionScheme.defaultEffectsSpec()) + slideOutVertically(motionScheme.slowSpatialSpec()) { -it }
         ) {

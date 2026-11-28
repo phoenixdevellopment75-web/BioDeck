@@ -15,13 +15,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,10 +31,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,11 +55,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,6 +80,7 @@ import biodeck.shared.generated.resources.pause
 import biodeck.shared.generated.resources.play
 import biodeck.shared.generated.resources.timer_outlined
 import org.biodeck.data.biology.ReaderTheme
+import org.biodeck.ui.pressScale
 import org.biodeck.ui.timerScreen.viewModel.TimerAction
 import org.biodeck.ui.timerScreen.viewModel.TimerViewModel
 import org.jetbrains.compose.resources.painterResource
@@ -95,14 +99,17 @@ fun ReaderScreen(
     }
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val timerState by timerViewModel.timerState.collectAsStateWithLifecycle()
-    val scrollState = rememberScrollState()
+    val lazyListState = rememberLazyListState()
 
-    // Calculate reading progress from scroll position
-    LaunchedEffect(scrollState.value, scrollState.maxValue) {
-        if (scrollState.maxValue > 0) {
-            val progress = scrollState.value.toFloat() / scrollState.maxValue.toFloat()
-            viewModel.updateProgress(progress)
+    // Save reading progress on screen dispose without triggering recompositions on every scroll pixel
+    DisposableEffect(chapterId) {
+        onDispose {
+            val total = lazyListState.layoutInfo.totalItemsCount
+            if (total > 0) {
+                val lastVisible = lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                val progress = (lastVisible.toFloat() / (total - 1).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                viewModel.updateProgress(progress)
+            }
         }
     }
 
@@ -112,6 +119,15 @@ fun ReaderScreen(
         ReaderTheme.SEPIA -> Triple(Color(0xFFF4ECE1), Color(0xFF2C241E), Color(0xFFE8DFC8))
         ReaderTheme.DARK -> Triple(Color(0xFF131512), Color(0xFFE2E4DE), Color(0xFF1F221D))
     }
+
+    // Split markdown into structured paragraphs on background
+    val contentBlocks = remember(state.chapter?.markdownContent) {
+        val raw = state.chapter?.markdownContent ?: ""
+        raw.split("\n\n").filter { it.isNotBlank() }
+    }
+
+    val backInteractionSource = remember { MutableInteractionSource() }
+    val bookmarkInteractionSource = remember { MutableInteractionSource() }
 
     Scaffold(
         containerColor = bgColor,
@@ -127,7 +143,12 @@ fun ReaderScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .pressScale(backInteractionSource)
+                    ) {
                         Icon(
                             painter = painterResource(Res.drawable.arrow_back),
                             contentDescription = "Back",
@@ -136,8 +157,12 @@ fun ReaderScreen(
                     }
                 },
                 actions = {
-                    // Bookmark toggle
-                    IconButton(onClick = viewModel::toggleBookmark) {
+                    IconButton(
+                        onClick = viewModel::toggleBookmark,
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .pressScale(bookmarkInteractionSource)
+                    ) {
                         Icon(
                             painter = painterResource(if (state.isBookmarked) Res.drawable.bookmark_filled else Res.drawable.bookmark),
                             contentDescription = "Bookmark",
@@ -149,7 +174,7 @@ fun ReaderScreen(
             )
         },
         bottomBar = {
-            // Floating Integrated Pomodoro Toolbar (Directly matching inspiration)
+            // Floating Integrated Pomodoro Toolbar with isolated state consumption
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -162,44 +187,16 @@ fun ReaderScreen(
                         toolbarContainerColor = cardBgColor,
                         toolbarContentColor = textColor
                     ),
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp)
                 ) {
-                    // Integrated Focus Countdown
-                    val displayTime = timerState.timeStr
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .clickable { timerViewModel.onAction(TimerAction.ToggleTimer) }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.timer_outlined),
-                            contentDescription = "Focus Timer",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = displayTime,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = textColor
-                        )
-                    }
-
-                    // Play / Pause Pomodoro
-                    IconButton(
-                        onClick = { timerViewModel.onAction(TimerAction.ToggleTimer) },
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = textColor)
-                    ) {
-                        Icon(
-                            painter = painterResource(if (timerState.timerRunning) Res.drawable.pause else Res.drawable.play),
-                            contentDescription = if (timerState.timerRunning) "Pause focus" else "Start focus"
-                        )
-                    }
+                    // Isolated Pomodoro controls - ticks only recompose this internal section!
+                    ReaderPomodoroControls(
+                        timerViewModel = timerViewModel,
+                        textColor = textColor
+                    )
 
                     // Theme Cycler (Light -> Sepia -> Dark)
+                    val themeInteractionSource = remember { MutableInteractionSource() }
                     IconButton(
                         onClick = {
                             val nextTheme = when (state.theme) {
@@ -209,7 +206,10 @@ fun ReaderScreen(
                             }
                             viewModel.setTheme(nextTheme)
                         },
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = textColor)
+                        colors = IconButtonDefaults.iconButtonColors(contentColor = textColor),
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .pressScale(themeInteractionSource)
                     ) {
                         Icon(
                             painter = painterResource(if (state.theme == ReaderTheme.DARK) Res.drawable.light_mode else Res.drawable.dark_mode),
@@ -218,14 +218,18 @@ fun ReaderScreen(
                     }
 
                     // Typography Tt dialog toggle
+                    val ttInteractionSource = remember { MutableInteractionSource() }
                     Surface(
                         onClick = { viewModel.toggleSettingsDialog() },
                         shape = CircleShape,
-                        color = Color.Transparent
+                        color = Color.Transparent,
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .pressScale(ttInteractionSource)
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Text(
                                 text = "Tt",
@@ -246,88 +250,140 @@ fun ReaderScreen(
                 .fillMaxSize()
                 .padding(contentPadding)
         ) {
-            Column(
+            LazyColumn(
+                state = lazyListState,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = 720.dp)
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .widthIn(max = 680.dp)
             ) {
-                // Reading progress top bar
-                LinearProgressIndicator(
-                    progress = { state.progressPercent },
-                    strokeCap = StrokeCap.Round,
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = cardBgColor,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                )
-
-                Spacer(Modifier.height(24.dp))
-
-                state.chapter?.let { chapter ->
-                    // Chapter Heading
-                    Text(
-                        text = chapter.title,
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontSize = (30 * state.typography.fontScale).sp
-                        ),
-                        fontWeight = FontWeight.Bold,
-                        color = textColor
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = "Estimated read: ${chapter.estimatedMinutes} mins • Source: bio.libretexts.org",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = textColor.copy(alpha = 0.7f)
-                    )
-
-                    Spacer(Modifier.height(20.dp))
-
-                    // Key Concepts Card
-                    if (chapter.keyTerms.isNotEmpty()) {
-                        Card(
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = cardBgColor),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    text = "KEY CONCEPTS",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    letterSpacing = 1.sp
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = chapter.keyTerms.joinToString(" • "),
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontSize = (15 * state.typography.fontScale).sp
-                                    ),
-                                    fontWeight = FontWeight.Medium,
-                                    color = textColor
-                                )
-                            }
+                // Top Reading progress indicator
+                item(key = "progress_bar") {
+                    val progressLambda by remember {
+                        derivedStateOf {
+                            val total = lazyListState.layoutInfo.totalItemsCount
+                            if (total > 0) {
+                                val last = lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                (last.toFloat() / (total - 1).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                            } else state.progressPercent
                         }
-                        Spacer(Modifier.height(24.dp))
                     }
 
-                    // Main Reading Content with Clean Typography
-                    val fontScale = state.typography.fontScale
-                    Text(
-                        text = chapter.markdownContent,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = (17 * fontScale).sp,
-                            lineHeight = (28 * fontScale).sp
-                        ),
-                        fontFamily = FontFamily.Serif,
-                        color = textColor
+                    LinearProgressIndicator(
+                        progress = { progressLambda },
+                        strokeCap = StrokeCap.Round,
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = cardBgColor,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
                     )
+                }
 
+                // Chapter Header
+                item(key = "chapter_header") {
+                    state.chapter?.let { chapter ->
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = chapter.title,
+                                style = MaterialTheme.typography.headlineLarge.copy(
+                                    fontSize = (28 * state.typography.fontScale).sp,
+                                    lineHeight = (36 * state.typography.fontScale).sp
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = textColor
+                            )
+
+                            Spacer(Modifier.height(8.dp))
+
+                            Text(
+                                text = "Estimated read: ${chapter.estimatedMinutes} mins • Source: bio.libretexts.org",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = textColor.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                }
+
+                // Key Concepts Card
+                state.chapter?.let { chapter ->
+                    if (chapter.keyTerms.isNotEmpty()) {
+                        item(key = "key_concepts") {
+                            Card(
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = cardBgColor),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(20.dp)) {
+                                    Text(
+                                        text = "KEY CONCEPTS",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        letterSpacing = 1.2.sp
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = chapter.keyTerms.joinToString(" • "),
+                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                            fontSize = (15 * state.typography.fontScale).sp
+                                        ),
+                                        fontWeight = FontWeight.Medium,
+                                        color = textColor
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Structured Prose Paragraphs (Lazy loaded for 60/120 FPS performance)
+                items(
+                    items = contentBlocks,
+                    key = { it.hashCode() }
+                ) { block ->
+                    val fontScale = state.typography.fontScale
+                    val trimmed = block.trim()
+
+                    if (trimmed.startsWith("## ")) {
+                        Text(
+                            text = trimmed.removePrefix("## ").trim(),
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontSize = (22 * fontScale).sp,
+                                lineHeight = (28 * fontScale).sp
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = textColor,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
+                        )
+                    } else if (trimmed.startsWith("### ")) {
+                        Text(
+                            text = trimmed.removePrefix("### ").trim(),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontSize = (18 * fontScale).sp,
+                                lineHeight = (24 * fontScale).sp
+                            ),
+                            fontWeight = FontWeight.SemiBold,
+                            color = textColor,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                        )
+                    } else {
+                        Text(
+                            text = trimmed,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = (16.5f * fontScale).sp,
+                                lineHeight = (27 * fontScale).sp
+                            ),
+                            fontFamily = FontFamily.Serif,
+                            color = textColor
+                        )
+                    }
+                }
+
+                // Bottom spacer for floating toolbar
+                item(key = "bottom_spacer") {
                     Spacer(Modifier.height(100.dp))
                 }
             }
@@ -344,19 +400,19 @@ fun ReaderScreen(
                 Card(
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = cardBgColor),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-                    modifier = Modifier.padding(horizontal = 24.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp)
                     ) {
                         Text(
-                            text = "Text Size",
-                            style = MaterialTheme.typography.titleSmall,
+                            text = "Reading Text Size",
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = textColor
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -371,7 +427,8 @@ fun ReaderScreen(
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = MaterialTheme.colorScheme.primary,
                                         selectedLabelColor = Color.White
-                                    )
+                                    ),
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 )
                             }
                         }
@@ -382,9 +439,54 @@ fun ReaderScreen(
     }
 }
 
-private fun formatTimeRemaining(millis: Long): String {
-    val totalSeconds = (millis / 1000).coerceAtLeast(0)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
+/**
+ * Isolated Pomodoro controls: collects timer state internally so ticking countdown does NOT recompose ReaderScreen.
+ */
+@Composable
+private fun ReaderPomodoroControls(
+    timerViewModel: TimerViewModel,
+    textColor: Color
+) {
+    val timerState by timerViewModel.timerState.collectAsStateWithLifecycle()
+    val playPauseInteractionSource = remember { MutableInteractionSource() }
+    val countdownInteractionSource = remember { MutableInteractionSource() }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = countdownInteractionSource,
+                indication = null
+            ) { timerViewModel.onAction(TimerAction.ToggleTimer) }
+            .pressScale(countdownInteractionSource)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.timer_outlined),
+            contentDescription = "Focus Timer",
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = timerState.timeStr,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = textColor
+        )
+    }
+
+    IconButton(
+        onClick = { timerViewModel.onAction(TimerAction.ToggleTimer) },
+        colors = IconButtonDefaults.iconButtonColors(contentColor = textColor),
+        modifier = Modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .pressScale(playPauseInteractionSource)
+    ) {
+        Icon(
+            painter = painterResource(if (timerState.timerRunning) Res.drawable.pause else Res.drawable.play),
+            contentDescription = if (timerState.timerRunning) "Pause focus" else "Start focus"
+        )
+    }
 }

@@ -10,13 +10,16 @@
 
 package org.biodeck.ui.learn
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -26,6 +29,7 @@ import org.biodeck.data.biology.BiologyUnit
 import org.biodeck.data.biology.ChapterReadingState
 import org.biodeck.data.biology.SyncStatus
 
+@Immutable
 data class LearnUiState(
     val username: String = "",
     val units: List<BiologyUnit> = emptyList(),
@@ -80,7 +84,8 @@ class LearnViewModel(
             searchQuery = query,
             syncStatus = syncStatus
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default)
+    .stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         LearnUiState()

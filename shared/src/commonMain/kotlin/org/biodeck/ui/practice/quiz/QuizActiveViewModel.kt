@@ -10,8 +10,10 @@
 
 package org.biodeck.ui.practice.quiz
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,18 +21,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.biodeck.data.biology.BiologyQuestion
 import org.biodeck.data.biology.BiologyRepository
 import org.biodeck.data.biology.QuizMode
 import org.biodeck.data.biology.QuizQuestionState
 import org.biodeck.data.biology.QuizResult
 
+@Immutable
 data class QuizActiveUiState(
     val mode: QuizMode = QuizMode.TUTOR,
     val questions: List<QuizQuestionState> = emptyList(),
     val currentIndex: Int = 0,
-    val secondsRemaining: Int = 600, // 10 minutes default
-    val timeSpentSeconds: Int = 0,
     val isSubmitted: Boolean = false,
     val completedResult: QuizResult? = null
 ) {
@@ -54,6 +56,11 @@ class QuizActiveViewModel(
     private val _uiState = MutableStateFlow(QuizActiveUiState())
     val uiState: StateFlow<QuizActiveUiState> = _uiState.asStateFlow()
 
+    // Isolated high-frequency countdown ticker to prevent recomposition of questions
+    private val _secondsTicker = MutableStateFlow(0)
+    val secondsTicker: StateFlow<Int> = _secondsTicker.asStateFlow()
+
+    private var totalExamSeconds: Int = 0
     private var timerJob: Job? = null
 
     fun initializeQuiz(
@@ -62,40 +69,45 @@ class QuizActiveViewModel(
         chapterIds: List<String>?,
         count: Int
     ) {
-        val fetched = repository.getQuestions(unitIds, chapterIds, count)
-        val initialStates = fetched.map { QuizQuestionState(question = it) }
-        val examDurationSeconds = count * 75 // 75 seconds per question in exam mode
+        viewModelScope.launch {
+            val fetched = withContext(Dispatchers.Default) {
+                repository.getQuestions(unitIds, chapterIds, count)
+            }
+            val initialStates = fetched.map { QuizQuestionState(question = it) }
+            totalExamSeconds = count * 75 // 75 seconds per question in exam mode
 
-        _uiState.value = QuizActiveUiState(
-            mode = mode,
-            questions = initialStates,
-            currentIndex = 0,
-            secondsRemaining = examDurationSeconds,
-            timeSpentSeconds = 0,
-            isSubmitted = false,
-            completedResult = null
-        )
+            _secondsTicker.value = if (mode == QuizMode.EXAM) totalExamSeconds else 0
 
-        startTimer()
+            _uiState.value = QuizActiveUiState(
+                mode = mode,
+                questions = initialStates,
+                currentIndex = 0,
+                isSubmitted = false,
+                completedResult = null
+            )
+
+            startTimer(mode)
+        }
     }
 
-    private fun startTimer() {
+    private fun startTimer(mode: QuizMode) {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (true) {
                 delay(1000)
-                _uiState.update { current ->
-                    if (current.isSubmitted) current
-                    else {
-                        val newRemaining = (current.secondsRemaining - 1).coerceAtLeast(0)
-                        val newTimeSpent = current.timeSpentSeconds + 1
-                        if (current.mode == QuizMode.EXAM && newRemaining == 0) {
-                            submitQuiz()
-                            current.copy(secondsRemaining = 0, timeSpentSeconds = newTimeSpent)
-                        } else {
-                            current.copy(secondsRemaining = newRemaining, timeSpentSeconds = newTimeSpent)
-                        }
+                if (_uiState.value.isSubmitted) break
+
+                if (mode == QuizMode.EXAM) {
+                    val remaining = _secondsTicker.value - 1
+                    if (remaining <= 0) {
+                        _secondsTicker.value = 0
+                        submitQuiz()
+                        break
+                    } else {
+                        _secondsTicker.value = remaining
                     }
+                } else {
+                    _secondsTicker.value = _secondsTicker.value + 1
                 }
             }
         }
@@ -109,24 +121,12 @@ class QuizActiveViewModel(
         if (_uiState.value.mode == QuizMode.TUTOR && current.isAnswered) return
 
         _uiState.update { state ->
-            val updatedList = state.questions.toMutableList()
-            updatedList[currentIdx] = current.copy(
+            val updatedQuestions = state.questions.toMutableList()
+            updatedQuestions[currentIdx] = current.copy(
                 selectedOptionIndex = optionIndex,
                 isAnswered = true
             )
-            state.copy(questions = updatedList)
-        }
-
-        // If in tutor mode and incorrect, immediately record error
-        val isCorrect = optionIndex == current.question.correctIndex
-        if (!isCorrect) {
-            viewModelScope.launch {
-                repository.recordError(current.question, optionIndex)
-            }
-        } else {
-            viewModelScope.launch {
-                repository.resolveError(current.question.id)
-            }
+            state.copy(questions = updatedQuestions)
         }
     }
 
@@ -167,9 +167,13 @@ class QuizActiveViewModel(
         timerJob?.cancel()
         val state = _uiState.value
         val missed = state.questions.filter { !it.isCorrect }.map { it.question.id }
+        val timeSpent = if (state.mode == QuizMode.EXAM) {
+            (totalExamSeconds - _secondsTicker.value).coerceAtLeast(1)
+        } else {
+            _secondsTicker.value.coerceAtLeast(1)
+        }
 
-        // Record all errors in repository
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             state.questions.filter { !it.isCorrect }.forEach { qState ->
                 repository.recordError(
                     qState.question,
@@ -187,7 +191,7 @@ class QuizActiveViewModel(
                 unitIds = state.questions.map { it.question.unitId }.distinct(),
                 totalQuestions = state.totalQuestions,
                 correctCount = state.correctCount,
-                timeSpentSeconds = state.timeSpentSeconds,
+                timeSpentSeconds = timeSpent,
                 missedQuestionIds = missed
             )
 

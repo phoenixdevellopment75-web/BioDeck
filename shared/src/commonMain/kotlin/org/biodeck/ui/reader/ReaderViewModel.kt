@@ -10,19 +10,23 @@
 
 package org.biodeck.ui.reader
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.biodeck.data.biology.BiologyChapter
 import org.biodeck.data.biology.BiologyRepository
 import org.biodeck.data.biology.ChapterReadingState
 import org.biodeck.data.biology.ReaderTheme
 import org.biodeck.data.biology.ReaderTypography
 
+@Immutable
 data class ReaderUiState(
     val chapter: BiologyChapter? = null,
     val progressPercent: Float = 0f,
@@ -42,10 +46,12 @@ class ReaderViewModel(
     val uiState: StateFlow<ReaderUiState> = _uiState.asStateFlow()
 
     fun loadChapter(chapterId: String) {
-        val chapter = repository.getChapter(chapterId)
-        _uiState.update { it.copy(chapter = chapter) }
-
         viewModelScope.launch {
+            val chapter = withContext(Dispatchers.Default) {
+                repository.getChapter(chapterId)
+            }
+            _uiState.update { it.copy(chapter = chapter) }
+
             repository.getChapterProgress(chapterId).collect { state ->
                 if (state != null) {
                     _uiState.update {

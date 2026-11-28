@@ -10,12 +10,15 @@
 
 package org.biodeck.ui.practice
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import org.biodeck.data.biology.BiologyRepository
@@ -24,6 +27,7 @@ import org.biodeck.data.biology.ErrorLogItem
 import org.biodeck.data.biology.QuizMode
 import org.biodeck.data.biology.QuizResult
 
+@Immutable
 data class PracticeBuilderUiState(
     val units: List<BiologyUnit> = emptyList(),
     val selectedUnitIds: Set<String> = emptySet(),
@@ -68,7 +72,7 @@ class PracticeViewModel(
             unresolvedErrorCount = errorLog.count { !it.isResolved },
             recentResults = history.take(5)
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         PracticeBuilderUiState()

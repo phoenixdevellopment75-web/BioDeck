@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -64,6 +65,7 @@ import biodeck.shared.generated.resources.flag
 import biodeck.shared.generated.resources.school
 import org.biodeck.data.biology.ErrorLogItem
 import org.biodeck.data.biology.QuizMode
+import org.biodeck.ui.pressScale
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -111,12 +113,13 @@ fun ErrorLogScreen(
                     ) {
                         Button(
                             onClick = { onPracticeErrors(QuizMode.TUTOR, unresolvedItems.size) },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = CircleShape,
                             colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primary),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .widthIn(max = 480.dp)
-                                .height(52.dp)
+                                .height(56.dp)
+                                .pressScale()
                         ) {
                             Icon(painterResource(Res.drawable.school), null, Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
@@ -177,38 +180,45 @@ fun ErrorLogScreen(
                 }
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(
+                        start = 20.dp,
+                        end = 20.dp,
+                        top = 20.dp,
+                        bottom = 20.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
                     modifier = Modifier
                         .fillMaxSize()
                         .widthIn(max = 680.dp)
                 ) {
                     item {
                         Card(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerHigh),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .pressScale()
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(16.dp)
+                                modifier = Modifier.padding(20.dp)
                             ) {
                                 Surface(
                                     shape = CircleShape,
                                     color = if (unresolvedItems.isNotEmpty()) colorScheme.errorContainer else colorScheme.primaryContainer,
-                                    modifier = Modifier.size(40.dp)
+                                    modifier = Modifier.size(44.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             painter = painterResource(Res.drawable.flag),
                                             contentDescription = null,
                                             tint = if (unresolvedItems.isNotEmpty()) colorScheme.onErrorContainer else colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(20.dp)
+                                            modifier = Modifier.size(22.dp)
                                         )
                                     }
                                 }
 
-                                Spacer(Modifier.width(14.dp))
+                                Spacer(Modifier.width(16.dp))
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -217,6 +227,7 @@ fun ErrorLogScreen(
                                         fontWeight = FontWeight.Bold,
                                         color = colorScheme.onSurface
                                     )
+                                    Spacer(Modifier.height(2.dp))
                                     Text(
                                         text = "${items.size - unresolvedItems.size} previously resolved",
                                         style = MaterialTheme.typography.bodySmall,
@@ -227,7 +238,7 @@ fun ErrorLogScreen(
                         }
                     }
 
-                    items(items) { errorItem ->
+                    items(items, key = { it.question.id }) { errorItem ->
                         ErrorLogItemCard(
                             item = errorItem,
                             onResolve = { viewModel.markResolved(errorItem.question.id) }
@@ -248,13 +259,15 @@ private fun ErrorLogItemCard(
     var expanded by remember { mutableStateOf(false) }
 
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (item.isResolved) colorScheme.surfaceContainerLow else colorScheme.surfaceContainerHigh
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale()
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -269,7 +282,7 @@ private fun ErrorLogItemCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (item.isResolved) colorScheme.onPrimaryContainer else colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
 
@@ -277,15 +290,17 @@ private fun ErrorLogItemCard(
                     OutlinedButton(
                         onClick = onResolve,
                         shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        modifier = Modifier.height(32.dp)
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .pressScale()
                     ) {
-                        Text("Mark Resolved", style = MaterialTheme.typography.labelSmall)
+                        Text("Mark Resolved", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
 
             Text(
                 text = item.question.prompt,
@@ -349,11 +364,13 @@ private fun ErrorLogItemCard(
             // Expand Explanation
             Surface(
                 onClick = { expanded = !expanded },
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = colorScheme.surfaceContainerHighest,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pressScale()
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
+                Column(modifier = Modifier.padding(14.dp)) {
                     Text(
                         text = if (expanded) "Hide Solution Explanation ▲" else "View Solution Explanation ▼",
                         style = MaterialTheme.typography.labelMedium,

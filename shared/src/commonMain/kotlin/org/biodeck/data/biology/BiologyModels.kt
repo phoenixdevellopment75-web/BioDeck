@@ -10,10 +10,12 @@
 
 package org.biodeck.data.biology
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable
 import org.biodeck.data.TopicShape
 
+@Immutable
 @Serializable
 data class BiologyUnit(
     val id: String,
@@ -29,6 +31,7 @@ data class BiologyUnit(
         get() = Color(colorHex)
 }
 
+@Immutable
 @Serializable
 data class BiologyChapter(
     val id: String,
@@ -42,6 +45,7 @@ data class BiologyChapter(
     val keyTerms: List<String> = emptyList()
 )
 
+@Immutable
 @Serializable
 data class BiologyQuestion(
     val id: String,
@@ -59,6 +63,7 @@ enum class QuizMode {
     EXAM   // Timed with review at the end
 }
 
+@Immutable
 @Serializable
 data class QuizQuestionState(
     val question: BiologyQuestion,
@@ -70,6 +75,7 @@ data class QuizQuestionState(
         get() = selectedOptionIndex != null && selectedOptionIndex == question.correctIndex
 }
 
+@Immutable
 @Serializable
 data class QuizResult(
     val id: String,
@@ -85,6 +91,7 @@ data class QuizResult(
         get() = if (totalQuestions > 0) ((correctCount.toFloat() / totalQuestions) * 100).toInt() else 0
 }
 
+@Immutable
 @Serializable
 data class ErrorLogItem(
     val question: BiologyQuestion,
@@ -94,6 +101,7 @@ data class ErrorLogItem(
     val isResolved: Boolean = false
 )
 
+@Immutable
 @Serializable
 data class ChapterReadingState(
     val chapterId: String,
@@ -110,11 +118,13 @@ enum class ReaderTheme {
     DARK
 }
 
+@Immutable
 data class ReaderTypography(
     val fontScale: Float = 1.0f,
     val lineSpacingMultiplier: Float = 1.3f
 )
 
+@Immutable
 @Serializable
 data class SyncStatus(
     val isSyncing: Boolean = false,
@@ -127,6 +137,7 @@ data class SyncStatus(
     val sourceDomain: String = "bio.libretexts.org"
 )
 
+@Immutable
 data class MasteryUnitBreakdown(
     val unitId: String,
     val unitTitle: String,
@@ -138,6 +149,7 @@ data class MasteryUnitBreakdown(
     val totalChapters: Int
 )
 
+@Immutable
 data class MasteryStats(
     val overallHealthScore: Float, // e.g. 8.8 / 10.0
     val totalFocusHours: Float,

@@ -10,15 +10,19 @@
 
 package org.biodeck.ui.analytics
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import org.biodeck.data.biology.BiologyRepository
 import org.biodeck.data.biology.MasteryStats
 
+@Immutable
 data class AnalyticsUiState(
     val username: String = "",
     val masteryStats: MasteryStats? = null
@@ -36,7 +40,7 @@ class AnalyticsViewModel(
             username = username,
             masteryStats = stats
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         AnalyticsUiState()

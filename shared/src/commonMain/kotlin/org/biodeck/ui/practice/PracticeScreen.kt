@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +67,7 @@ import biodeck.shared.generated.resources.keyboard_arrow_right
 import biodeck.shared.generated.resources.school
 import org.biodeck.data.biology.QuizMode
 import org.biodeck.data.biology.QuizResult
+import org.biodeck.ui.pressScale
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -92,12 +94,12 @@ fun PracticeScreen(
         ) {
             LazyColumn(
                 contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 16.dp,
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 20.dp,
                     bottom = contentPadding.calculateBottomPadding() + 80.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
                 modifier = Modifier
                     .fillMaxSize()
                     .widthIn(max = 680.dp)
@@ -176,10 +178,11 @@ fun PracticeScreen(
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = colorScheme.primary,
                                             selectedLabelColor = colorScheme.onPrimary
-                                        )
+                                        ),
+                                        modifier = Modifier.heightIn(min = 48.dp).pressScale()
                                     )
                                 }
-                                items(state.units) { unit ->
+                                items(state.units, key = { it.id }) { unit ->
                                     val isSelected = unit.id in state.selectedUnitIds
                                     FilterChip(
                                         selected = isSelected,
@@ -189,7 +192,8 @@ fun PracticeScreen(
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = unit.color,
                                             selectedLabelColor = Color.White
-                                        )
+                                        ),
+                                        modifier = Modifier.heightIn(min = 48.dp).pressScale()
                                     )
                                 }
                             }
@@ -221,7 +225,7 @@ fun PracticeScreen(
                                             selectedContainerColor = colorScheme.primary,
                                             selectedLabelColor = colorScheme.onPrimary
                                         ),
-                                        modifier = Modifier.weight(1f)
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).pressScale()
                                     )
                                 }
                             }
@@ -244,7 +248,8 @@ fun PracticeScreen(
                                     selected = state.mode == QuizMode.TUTOR,
                                     onClick = { viewModel.setMode(QuizMode.TUTOR) },
                                     shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                                    icon = { Icon(painterResource(Res.drawable.school), null, Modifier.size(18.dp)) }
+                                    icon = { Icon(painterResource(Res.drawable.school), null, Modifier.size(18.dp)) },
+                                    modifier = Modifier.heightIn(min = 48.dp).pressScale()
                                 ) {
                                     Text("Tutor Mode")
                                 }
@@ -253,7 +258,8 @@ fun PracticeScreen(
                                     selected = state.mode == QuizMode.EXAM,
                                     onClick = { viewModel.setMode(QuizMode.EXAM) },
                                     shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                                    icon = { Icon(painterResource(Res.drawable.book), null, Modifier.size(18.dp)) }
+                                    icon = { Icon(painterResource(Res.drawable.book), null, Modifier.size(18.dp)) },
+                                    modifier = Modifier.heightIn(min = 48.dp).pressScale()
                                 ) {
                                     Text("Timed Exam")
                                 }
@@ -280,7 +286,7 @@ fun PracticeScreen(
                                         state.questionCount
                                     )
                                 },
-                                shape = RoundedCornerShape(20.dp),
+                                shape = CircleShape,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = colorScheme.primary,
                                     contentColor = colorScheme.onPrimary
@@ -288,6 +294,7 @@ fun PracticeScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(56.dp)
+                                    .pressScale()
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.school),
@@ -316,7 +323,7 @@ fun PracticeScreen(
                         )
                     }
 
-                    items(state.recentResults) { result ->
+                    items(state.recentResults, key = { it.id }) { result ->
                         RecentResultItem(result = result)
                     }
                 }
@@ -334,22 +341,23 @@ private fun ErrorLogCard(
     val colorScheme = MaterialTheme.colorScheme
 
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (unresolvedCount > 0) colorScheme.errorContainer else colorScheme.surfaceContainerLow
         ),
         modifier = Modifier
             .fillMaxWidth()
+            .pressScale()
             .clickable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(20.dp)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(MaterialShapes.Cookie4Sided.toShape())
                     .background(if (unresolvedCount > 0) colorScheme.error else colorScheme.primary)
             ) {
@@ -361,7 +369,7 @@ private fun ErrorLogCard(
                 )
             }
 
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -391,19 +399,21 @@ private fun RecentResultItem(result: QuizResult) {
     val colorScheme = MaterialTheme.colorScheme
 
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale()
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(18.dp)
         ) {
             // Score Pill
             Surface(
                 shape = CircleShape,
                 color = if (result.scorePercentage >= 80) colorScheme.primaryContainer else colorScheme.tertiaryContainer,
-                modifier = Modifier.size(50.dp)
+                modifier = Modifier.size(52.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
@@ -415,7 +425,7 @@ private fun RecentResultItem(result: QuizResult) {
                 }
             }
 
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -424,6 +434,7 @@ private fun RecentResultItem(result: QuizResult) {
                     fontWeight = FontWeight.SemiBold,
                     color = colorScheme.onSurface
                 )
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = "Time spent: ${result.timeSpentSeconds / 60}m ${result.timeSpentSeconds % 60}s",
                     style = MaterialTheme.typography.bodySmall,

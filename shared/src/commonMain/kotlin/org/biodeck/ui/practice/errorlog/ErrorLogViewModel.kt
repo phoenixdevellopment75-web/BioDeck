@@ -12,8 +12,10 @@ package org.biodeck.ui.practice.errorlog
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.biodeck.data.biology.BiologyRepository
@@ -24,6 +26,7 @@ class ErrorLogViewModel(
 ) : ViewModel() {
 
     val errorLogItems: StateFlow<List<ErrorLogItem>> = repository.getErrorLog()
+        .flowOn(Dispatchers.Default)
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),

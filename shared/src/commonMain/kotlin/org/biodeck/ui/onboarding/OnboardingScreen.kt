@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,6 +71,7 @@ import biodeck.shared.generated.resources.check
 import biodeck.shared.generated.resources.ic_launcher_monochrome
 import biodeck.shared.generated.resources.school
 import org.biodeck.data.biology.QuizMode
+import org.biodeck.ui.pressScale
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -237,7 +239,10 @@ fun OnboardingScreen(
                                         selectedContainerColor = colorScheme.primaryContainer,
                                         selectedLabelColor = colorScheme.onPrimaryContainer
                                     ),
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .pressScale()
                                 )
                             }
                         }
@@ -268,7 +273,10 @@ fun OnboardingScreen(
                                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                                 icon = {
                                     Icon(painterResource(Res.drawable.school), null, Modifier.size(18.dp))
-                                }
+                                },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .pressScale()
                             ) {
                                 Text("Tutor Mode")
                             }
@@ -279,7 +287,10 @@ fun OnboardingScreen(
                                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                                 icon = {
                                     Icon(painterResource(Res.drawable.book), null, Modifier.size(18.dp))
-                                }
+                                },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .pressScale()
                             ) {
                                 Text("Exam Mode")
                             }
@@ -295,7 +306,7 @@ fun OnboardingScreen(
                         focusManager.clearFocus()
                         viewModel.submit(onComplete)
                     },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colorScheme.primary,
                         contentColor = colorScheme.onPrimary
@@ -303,6 +314,7 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
+                        .pressScale()
                 ) {
                     Text(
                         text = "Get Started",

@@ -60,6 +60,7 @@ import biodeck.shared.generated.resources.check
 import biodeck.shared.generated.resources.monitoring
 import biodeck.shared.generated.resources.timer_outlined
 import org.biodeck.data.biology.MasteryUnitBreakdown
+import org.biodeck.ui.pressScale
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -85,12 +86,12 @@ fun AnalyticsScreen(
         ) {
             LazyColumn(
                 contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 16.dp,
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 20.dp,
                     bottom = contentPadding.calculateBottomPadding() + 80.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
                 modifier = Modifier
                     .fillMaxSize()
                     .widthIn(max = 680.dp)
@@ -126,7 +127,9 @@ fun AnalyticsScreen(
                     Card(
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerHigh),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .pressScale()
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -195,9 +198,9 @@ fun AnalyticsScreen(
 
                 // 4 Key Metric Cards (Matching 'Catch the Wave')
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             MetricSummaryCard(
@@ -222,7 +225,7 @@ fun AnalyticsScreen(
                         }
 
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             MetricSummaryCard(
@@ -258,7 +261,7 @@ fun AnalyticsScreen(
                     )
                 }
 
-                items(stats?.units ?: emptyList()) { unitMastery ->
+                items(stats?.units ?: emptyList(), key = { it.unitId }) { unitMastery ->
                     UnitMasteryProgressCard(unit = unitMastery)
                 }
             }
@@ -279,9 +282,9 @@ private fun MetricSummaryCard(
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        modifier = modifier
+        modifier = modifier.pressScale()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
@@ -320,9 +323,11 @@ private fun UnitMasteryProgressCard(unit: MasteryUnitBreakdown) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,

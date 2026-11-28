@@ -14,12 +14,14 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,13 +72,13 @@ import biodeck.shared.generated.resources.book
 import biodeck.shared.generated.resources.check
 import biodeck.shared.generated.resources.clear
 import biodeck.shared.generated.resources.globe
-import biodeck.shared.generated.resources.info
 import biodeck.shared.generated.resources.keyboard_arrow_right
 import biodeck.shared.generated.resources.refresh
 import biodeck.shared.generated.resources.school
 import org.biodeck.data.biology.BiologyChapter
 import org.biodeck.data.biology.BiologyUnit
 import org.biodeck.data.biology.ChapterReadingState
+import org.biodeck.ui.pressScale
 import org.jetbrains.compose.resources.painterResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -91,7 +94,6 @@ fun LearnScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val colorScheme = MaterialTheme.colorScheme
-
     val dateFormatted = rememberDateFormatted()
 
     Scaffold(
@@ -106,10 +108,10 @@ fun LearnScreen(
         ) {
             LazyColumn(
                 contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
+                    start = 20.dp,
+                    end = 20.dp,
                     top = 16.dp,
-                    bottom = contentPadding.calculateBottomPadding() + 80.dp
+                    bottom = contentPadding.calculateBottomPadding() + 84.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier
@@ -117,12 +119,14 @@ fun LearnScreen(
                     .widthIn(max = 680.dp)
             ) {
                 // 1. Personalized Header (Inspired by Botany App & Catch the Wave)
-                item {
+                item(key = "header") {
                     Column {
                         Text(
-                            text = dateFormatted,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colorScheme.onSurfaceVariant
+                            text = dateFormatted.uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colorScheme.primary,
+                            letterSpacing = 1.2.sp
                         )
                         Spacer(Modifier.height(4.dp))
                         Row(
@@ -137,11 +141,11 @@ fun LearnScreen(
                                 color = colorScheme.onSurface
                             )
 
-                            // Quick avatar / badge
+                            // Expressive avatar badge
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .size(44.dp)
+                                    .size(46.dp)
                                     .clip(MaterialShapes.Flower.toShape())
                                     .background(colorScheme.primaryContainer)
                             ) {
@@ -157,7 +161,7 @@ fun LearnScreen(
                 }
 
                 // 2. LibreTexts Sync & Offline Status Banner
-                item {
+                item(key = "sync_banner") {
                     SyncStatusCard(
                         syncStatus = state.syncStatus,
                         onSyncClick = viewModel::triggerSync
@@ -165,7 +169,7 @@ fun LearnScreen(
                 }
 
                 // 3. Search Bar
-                item {
+                item(key = "search_bar") {
                     OutlinedTextField(
                         value = state.searchQuery,
                         onValueChange = viewModel::onSearchQueryChange,
@@ -185,14 +189,16 @@ fun LearnScreen(
                             focusedBorderColor = colorScheme.primary,
                             unfocusedBorderColor = Color.Transparent
                         ),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 52.dp)
                     )
                 }
 
                 // 4. Quick Action Chips (Explore, Practice, Quizzes)
-                item {
+                item(key = "quick_actions") {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         ActionPillButton(
@@ -217,7 +223,7 @@ fun LearnScreen(
                 }
 
                 // 5. "Continue Learning" Hero Card (from Inspiration)
-                item {
+                item(key = "continue_learning") {
                     val continueChapter = state.chapters.firstOrNull()
                     if (continueChapter != null) {
                         ContinueLearningCard(
@@ -229,7 +235,7 @@ fun LearnScreen(
                 }
 
                 // 6. Unit Filter Pills
-                item {
+                item(key = "curriculum_units_header") {
                     Column {
                         Text(
                             text = "Curriculum Units",
@@ -242,7 +248,8 @@ fun LearnScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            item {
+                            item(key = "unit_all") {
+                                val allInteractionSource = remember { MutableInteractionSource() }
                                 FilterChip(
                                     selected = state.selectedUnitId == null,
                                     onClick = { viewModel.selectUnit(null) },
@@ -251,11 +258,18 @@ fun LearnScreen(
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = colorScheme.primary,
                                         selectedLabelColor = colorScheme.onPrimary
-                                    )
+                                    ),
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .pressScale(allInteractionSource)
                                 )
                             }
-                            items(state.units) { unit ->
+                            items(
+                                items = state.units,
+                                key = { it.id }
+                            ) { unit ->
                                 val isSelected = state.selectedUnitId == unit.id
+                                val unitInteractionSource = remember { MutableInteractionSource() }
                                 FilterChip(
                                     selected = isSelected,
                                     onClick = { viewModel.selectUnit(if (isSelected) null else unit.id) },
@@ -264,15 +278,18 @@ fun LearnScreen(
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = unit.color,
                                         selectedLabelColor = Color.White
-                                    )
+                                    ),
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .pressScale(unitInteractionSource)
                                 )
                             }
                         }
                     }
                 }
 
-                // 7. Chapters List
-                item {
+                // 7. Chapters List Header
+                item(key = "chapters_list_header") {
                     Text(
                         text = "Study Chapters (${state.chapters.size})",
                         style = MaterialTheme.typography.titleMedium,
@@ -281,7 +298,10 @@ fun LearnScreen(
                     )
                 }
 
-                items(state.chapters) { chapter ->
+                items(
+                    items = state.chapters,
+                    key = { it.id }
+                ) { chapter ->
                     val unit = state.units.find { it.id == chapter.unitId }
                     val progress = state.progressMap[chapter.id]
 
@@ -316,16 +336,20 @@ private fun ActionPillButton(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+
     Surface(
         onClick = onClick,
         shape = CircleShape,
         color = colorScheme.surfaceContainerHigh,
-        modifier = modifier.height(44.dp)
+        modifier = modifier
+            .defaultMinSize(minHeight = 48.dp)
+            .pressScale(interactionSource)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 12.dp)
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Icon(
                 painter = painterResource(icon),
@@ -333,7 +357,7 @@ private fun ActionPillButton(
                 tint = colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
@@ -352,13 +376,19 @@ private fun ContinueLearningCard(
     onReadClick: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val cardInteractionSource = remember { MutableInteractionSource() }
 
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerHigh),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onReadClick)
+            .pressScale(cardInteractionSource)
+            .clickable(
+                interactionSource = cardInteractionSource,
+                indication = null,
+                onClick = onReadClick
+            )
     ) {
         Column(
             modifier = Modifier.padding(20.dp)
@@ -373,14 +403,14 @@ private fun ContinueLearningCard(
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = colorScheme.primary,
-                    letterSpacing = 1.sp
+                    letterSpacing = 1.2.sp
                 )
 
                 // Biology shape icon
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(38.dp)
                         .clip(MaterialShapes.Cookie7Sided.toShape())
                         .background(colorScheme.primaryContainer)
                 ) {
@@ -444,8 +474,9 @@ private fun ContinueLearningCard(
                     .height(8.dp)
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
 
+            val buttonInteractionSource = remember { MutableInteractionSource() }
             Button(
                 onClick = onReadClick,
                 shape = CircleShape,
@@ -453,7 +484,10 @@ private fun ContinueLearningCard(
                     containerColor = colorScheme.primary,
                     contentColor = colorScheme.onPrimary
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .pressScale(buttonInteractionSource)
             ) {
                 Text("Resume Reading", fontWeight = FontWeight.SemiBold)
             }
@@ -470,13 +504,19 @@ private fun ChapterItemCard(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isComplete = progressState?.isCompleted == true
+    val interactionSource = remember { MutableInteractionSource() }
 
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressScale(interactionSource)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            )
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -486,8 +526,8 @@ private fun ChapterItemCard(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
                     .background(unit?.color ?: colorScheme.secondaryContainer)
             ) {
                 Icon(
@@ -511,7 +551,7 @@ private fun ChapterItemCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     text = "${chapter.estimatedMinutes} min read • ${chapter.keyTerms.take(2).joinToString(", ")}",
                     style = MaterialTheme.typography.bodySmall,
@@ -536,6 +576,7 @@ private fun SyncStatusCard(
     onSyncClick: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val syncInteractionSource = remember { MutableInteractionSource() }
 
     Card(
         shape = RoundedCornerShape(18.dp),
@@ -545,7 +586,7 @@ private fun SyncStatusCard(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
                 .fillMaxWidth()
         ) {
             Icon(
@@ -577,7 +618,12 @@ private fun SyncStatusCard(
                     modifier = Modifier.size(20.dp)
                 )
             } else {
-                IconButton(onClick = onSyncClick) {
+                IconButton(
+                    onClick = onSyncClick,
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .pressScale(syncInteractionSource)
+                ) {
                     Icon(
                         painter = painterResource(Res.drawable.refresh),
                         contentDescription = "Refresh sync",
