@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        configureHighRefreshRate()
 
         activityCallbacks.activityTurnScreenOn = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -89,6 +90,24 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         resumeStoredTimer()
+    }
+
+    /** Explicitly requests the maximum available refresh rate (e.g. 90Hz/120Hz) from the display */
+    private fun configureHighRefreshRate() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display
+            } else {
+                @Suppress("DEPRECATION")
+                windowManager.defaultDisplay
+            }
+            val maxMode = display?.supportedModes?.maxByOrNull { it.refreshRate }
+            if (maxMode != null) {
+                window.attributes = window.attributes.apply {
+                    preferredDisplayModeId = maxMode.modeId
+                }
+            }
+        }
     }
 
     /** Restores the stored session, and hands it to [TimerService] if it is still running */

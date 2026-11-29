@@ -47,6 +47,13 @@ class LearnViewModel(
     private val _selectedUnitId = MutableStateFlow<String?>(null)
     private val _searchQuery = MutableStateFlow("")
 
+    init {
+        // Silently sync latest curriculum in background without interrupting UI
+        viewModelScope.launch(Dispatchers.Default) {
+            repository.syncWithLibreTexts(forceRefresh = false)
+        }
+    }
+
     val uiState: StateFlow<LearnUiState> = combine(
         repository.getUserName(),
         repository.units,

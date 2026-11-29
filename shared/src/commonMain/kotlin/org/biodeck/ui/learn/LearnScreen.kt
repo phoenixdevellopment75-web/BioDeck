@@ -160,15 +160,7 @@ fun LearnScreen(
                     }
                 }
 
-                // 2. LibreTexts Sync & Offline Status Banner
-                item(key = "sync_banner") {
-                    SyncStatusCard(
-                        syncStatus = state.syncStatus,
-                        onSyncClick = viewModel::triggerSync
-                    )
-                }
-
-                // 3. Search Bar
+                // 2. Search Bar
                 item(key = "search_bar") {
                     OutlinedTextField(
                         value = state.searchQuery,
@@ -195,28 +187,22 @@ fun LearnScreen(
                     )
                 }
 
-                // 4. Quick Action Chips (Explore, Practice, Quizzes)
+                // 3. Quick Action Chips (Explore Topics & Practice Tests)
                 item(key = "quick_actions") {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         ActionPillButton(
-                            title = "Explore",
+                            title = "Explore Topics",
                             icon = Res.drawable.book,
                             onClick = { viewModel.selectUnit(null) },
                             modifier = Modifier.weight(1f)
                         )
                         ActionPillButton(
-                            title = "Practice",
+                            title = "Practice Tests",
                             icon = Res.drawable.school,
                             onClick = onStartPractice,
-                            modifier = Modifier.weight(1f)
-                        )
-                        ActionPillButton(
-                            title = "Sync",
-                            icon = Res.drawable.refresh,
-                            onClick = viewModel::triggerSync,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -566,71 +552,6 @@ private fun ChapterItemCard(
                 contentDescription = null,
                 tint = colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Composable
-private fun SyncStatusCard(
-    syncStatus: org.biodeck.data.biology.SyncStatus,
-    onSyncClick: () -> Unit
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val syncInteractionSource = remember { MutableInteractionSource() }
-
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLowest),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-                .fillMaxWidth()
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.globe),
-                contentDescription = "LibreTexts Sync",
-                tint = colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-
-            Spacer(Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "bio.libretexts.org Synced",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colorScheme.onSurface
-                )
-                Text(
-                    text = if (syncStatus.isSyncing) "Updating biology syllabus..." else "Offline cache verified & active",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant
-                )
-            }
-
-            if (syncStatus.isSyncing) {
-                CircularProgressIndicator(
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(20.dp)
-                )
-            } else {
-                IconButton(
-                    onClick = onSyncClick,
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                        .pressScale(syncInteractionSource)
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.refresh),
-                        contentDescription = "Refresh sync",
-                        tint = colorScheme.primary
-                    )
-                }
-            }
         }
     }
 }

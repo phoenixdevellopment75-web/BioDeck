@@ -148,33 +148,46 @@ fun OnboardingScreen(
 
                 // User profile card
                 Card(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(28.dp),
                     colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerHigh),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pressScale()
                 ) {
                     Column(
-                        modifier = Modifier.padding(20.dp)
+                        modifier = Modifier.padding(24.dp)
                     ) {
                         Text(
                             text = "What is your name?",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             color = colorScheme.onSurface
                         )
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Used to personalize your daily greetings and mastery analytics.",
+                            text = "Personalizes your daily study streak, greetings, and mastery analytics.",
                             style = MaterialTheme.typography.bodySmall,
                             color = colorScheme.onSurfaceVariant
                         )
 
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(16.dp))
 
                         OutlinedTextField(
                             value = state.username,
                             onValueChange = viewModel::onUsernameChange,
-                            placeholder = { Text("e.g. Samantha or Taigo") },
+                            placeholder = { Text("Enter your name (e.g. Alex)") },
                             singleLine = true,
                             isError = state.hasError,
+                            trailingIcon = {
+                                if (state.username.trim().isNotEmpty()) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.check),
+                                        contentDescription = "Valid name",
+                                        tint = colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            },
                             keyboardOptions = KeyboardOptions(
                                 capitalization = KeyboardCapitalization.Words,
                                 imeAction = ImeAction.Done
@@ -186,8 +199,10 @@ fun OnboardingScreen(
                                 focusedContainerColor = colorScheme.surfaceContainerLowest,
                                 unfocusedContainerColor = colorScheme.surfaceContainerLowest
                             ),
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
                         )
 
                         AnimatedVisibility(

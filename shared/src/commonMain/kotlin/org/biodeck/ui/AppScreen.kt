@@ -19,7 +19,9 @@ package org.biodeck.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,6 +29,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -37,19 +40,23 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.motionScheme
 import androidx.compose.material3.PlainTooltip
@@ -64,6 +71,7 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberTooltipState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -74,6 +82,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,6 +116,7 @@ import androidx.compose.runtime.LaunchedEffect
 import biodeck.shared.generated.resources.Res
 import biodeck.shared.generated.resources.book
 import biodeck.shared.generated.resources.book_filled
+import biodeck.shared.generated.resources.ic_launcher_monochrome
 import biodeck.shared.generated.resources.learn
 import biodeck.shared.generated.resources.monitoring
 import biodeck.shared.generated.resources.monitoring_filled
@@ -136,8 +147,9 @@ import org.biodeck.ui.practice.quiz.QuizActiveViewModel
 import org.biodeck.ui.practice.quiz.QuizResultScreen
 import org.biodeck.ui.reader.ReaderScreen
 import org.biodeck.ui.reader.ReaderViewModel
+import org.biodeck.ui.pressScale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppScreen(
     isAODEnabled: Boolean,
@@ -166,9 +178,38 @@ fun AppScreen(
         FloatingToolbarExitDirection.Bottom
     )
 
+    if (onboardingCompleted == null) {
+        val splashColorScheme = colorScheme
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .background(splashColorScheme.surface)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(MaterialShapes.Sunny.toShape())
+                    .background(splashColorScheme.primaryContainer)
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_launcher_monochrome),
+                    contentDescription = "BioDeck Logo",
+                    tint = splashColorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(52.dp)
+                )
+            }
+        }
+        return
+    }
+
     LaunchedEffect(onboardingCompleted) {
-        if (onboardingCompleted == false && backStack.none { it is Screen.Onboarding }) {
-            backStack.add(Screen.Onboarding)
+        if (onboardingCompleted == false) {
+            if (backStack.none { it is Screen.Onboarding }) {
+                backStack.clear()
+                backStack.add(Screen.Onboarding)
+            }
         }
     }
 
@@ -225,8 +266,28 @@ fun AppScreen(
 
                 AnimatedVisibility(
                     visible = !hideBottomBar,
-                    enter = slideInVertically(motionScheme.slowSpatialSpec()) { it },
-                    exit = slideOutVertically(motionScheme.slowSpatialSpec()) { it }
+                    enter = slideInVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ) { it } + fadeIn(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ),
+                    exit = slideOutVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    ) { it } + fadeOut(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    )
                 ) {
                     val wide = remember {
                         windowSizeClass.isWidthAtLeastBreakpoint(
@@ -278,6 +339,7 @@ fun AppScreen(
                                                 + ScreenOffset
                                     )
                                     .zIndex(1f)
+                                    .graphicsLayer { clip = false }
                             ) {
                                 mainScreens.fastForEach { item ->
                                     val selected by remember {
@@ -330,7 +392,9 @@ fun AppScreen(
                                                 CircleShape,
                                                 CircleShape
                                             ),
-                                            modifier = Modifier.height(56.dp)
+                                            modifier = Modifier
+                                                .height(56.dp)
+                                                .pressScale()
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(
@@ -339,8 +403,28 @@ fun AppScreen(
                                                 )
                                                 AnimatedVisibility(
                                                     visible = selected || wide,
-                                                    enter = expandHorizontally(motionScheme.defaultSpatialSpec()),
-                                                    exit = shrinkHorizontally(motionScheme.defaultSpatialSpec())
+                                                    enter = expandHorizontally(
+                                                        animationSpec = spring(
+                                                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                            stiffness = Spring.StiffnessLow
+                                                        )
+                                                    ) + fadeIn(
+                                                        animationSpec = spring(
+                                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                                            stiffness = Spring.StiffnessLow
+                                                        )
+                                                    ),
+                                                    exit = shrinkHorizontally(
+                                                        animationSpec = spring(
+                                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                                            stiffness = Spring.StiffnessMediumLow
+                                                        )
+                                                    ) + fadeOut(
+                                                        animationSpec = spring(
+                                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                                            stiffness = Spring.StiffnessMediumLow
+                                                        )
+                                                    )
                                                 ) {
                                                     Text(
                                                         text = stringResource(item.label),
@@ -386,7 +470,8 @@ fun AppScreen(
                             OnboardingScreen(
                                 viewModel = onboardingVm,
                                 onComplete = {
-                                    backStack.remove(Screen.Onboarding)
+                                    backStack.clear()
+                                    backStack.add(Screen.Learn)
                                 }
                             )
                         }

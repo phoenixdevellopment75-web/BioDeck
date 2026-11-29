@@ -161,7 +161,10 @@ fun TimeLineChart(
                 ),
                 startAxis = VerticalAxis.rememberStart(
                     line = rememberLineComponent(Fill.Transparent, 8.dp),
-                    label = rememberTextComponent(typography.bodySmall.copy(colorScheme.onSurface)),
+                    label = rememberTextComponent(
+                        style = typography.bodySmall.copy(colorScheme.onSurface),
+                        margins = Insets(end = 6.dp, top = 2.dp, bottom = 2.dp)
+                    ),
                     tick = null,
                     guideline = null,
                     itemPlacer = VerticalAxis.ItemPlacer.count({ 4 }),
@@ -169,7 +172,10 @@ fun TimeLineChart(
                 ),
                 bottomAxis = HorizontalAxis.rememberBottom(
                     line = rememberLineComponent(Fill.Transparent, 8.dp),
-                    label = rememberTextComponent(typography.bodySmall.copy(colorScheme.onSurface)),
+                    label = rememberTextComponent(
+                        style = typography.bodySmall.copy(colorScheme.onSurface),
+                        margins = Insets(top = 6.dp, bottom = 4.dp)
+                    ),
                     tick = null,
                     guideline = null,
                     valueFormatter = xValueFormatter

@@ -25,5 +25,5 @@ actual fun LocaleBottomSheet(
     setShowSheet: (Boolean) -> Unit,
     modifier: Modifier
 ) {
-    TODO("Not yet implemented")
+    setShowSheet(false)
 }
