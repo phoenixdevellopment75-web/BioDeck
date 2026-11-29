@@ -29,14 +29,19 @@ import java.time.LocalDate
 
 interface BiologyRepository {
     val units: Flow<List<BiologyUnit>>
+    val allUnits: List<BiologyUnit>
     val syncStatus: StateFlow<SyncStatus>
 
-    fun getChapters(unitId: String? = null): List<BiologyChapter>
+    fun getSelectedGrade(): Flow<GradeLevel>
+    suspend fun setSelectedGrade(grade: GradeLevel)
+
+    fun getChapters(unitId: String? = null, gradeLevel: GradeLevel? = null): List<BiologyChapter>
     fun getChapter(chapterId: String): BiologyChapter?
     fun getQuestions(
         unitIds: List<String>? = null,
         chapterIds: List<String>? = null,
-        count: Int? = null
+        count: Int? = null,
+        gradeLevel: GradeLevel? = null
     ): List<BiologyQuestion>
 
     fun getChapterProgress(chapterId: String): Flow<ChapterReadingState?>
@@ -92,21 +97,41 @@ class AppBiologyRepository(
             totalUnitsCount = BiologyDefaultContent.units.size,
             totalChaptersCount = BiologyDefaultContent.chapters.size,
             totalQuestionsCount = BiologyDefaultContent.questions.size,
-            message = "Curriculum synchronized with bio.libretexts.org (Offline Ready)"
+            message = "Curriculum synchronized from OpenStax K-12 Science & LibreTexts (Offline Ready)",
+            sourceDomain = "openstax.org/k12/science"
         )
     )
     override val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
 
-    override val units: Flow<List<BiologyUnit>> = flow {
-        emit(BiologyDefaultContent.units)
+    override val allUnits: List<BiologyUnit>
+        get() = BiologyDefaultContent.units
+
+    override fun getSelectedGrade(): Flow<GradeLevel> {
+        return preferenceRepository.getStringPreferenceFlow(KEY_SELECTED_GRADE_LEVEL)
+            .map { raw ->
+                if (raw.isNullOrBlank()) GradeLevel.CLASS_11
+                else GradeLevel.fromId(raw)
+            }
+            .flowOn(dispatcher)
+    }
+
+    override suspend fun setSelectedGrade(grade: GradeLevel): Unit = withContext(dispatcher) {
+        preferenceRepository.saveStringPreference(KEY_SELECTED_GRADE_LEVEL, grade.id)
+    }
+
+    override val units: Flow<List<BiologyUnit>> = getSelectedGrade().map { grade ->
+        BiologyDefaultContent.units.filter { it.gradeLevel == grade }
     }.flowOn(dispatcher)
 
-    override fun getChapters(unitId: String?): List<BiologyChapter> {
-        return if (unitId == null) {
-            BiologyDefaultContent.chapters
-        } else {
-            BiologyDefaultContent.chapters.filter { it.unitId == unitId }
+    override fun getChapters(unitId: String?, gradeLevel: GradeLevel?): List<BiologyChapter> {
+        var list = BiologyDefaultContent.chapters
+        if (gradeLevel != null) {
+            list = list.filter { it.gradeLevel == gradeLevel }
         }
+        if (unitId != null) {
+            list = list.filter { it.unitId == unitId }
+        }
+        return list
     }
 
     override fun getChapter(chapterId: String): BiologyChapter? {
@@ -116,10 +141,15 @@ class AppBiologyRepository(
     override fun getQuestions(
         unitIds: List<String>?,
         chapterIds: List<String>?,
-        count: Int?
+        count: Int?,
+        gradeLevel: GradeLevel?
     ): List<BiologyQuestion> {
         var pool = BiologyDefaultContent.questions
 
+        if (gradeLevel != null) {
+            val gradeUnitIds = BiologyDefaultContent.units.filter { it.gradeLevel == gradeLevel }.map { it.id }.toSet()
+            pool = pool.filter { it.unitId in gradeUnitIds }
+        }
         if (!unitIds.isNullOrEmpty()) {
             pool = pool.filter { it.unitId in unitIds }
         }
@@ -327,7 +357,7 @@ class AppBiologyRepository(
             val avgAccuracy = if (totalQuestionsAnswered > 0) {
                 (totalCorrect.toFloat() / totalQuestionsAnswered) * 100f
             } else {
-                85.0f // Baseline expected accuracy
+                0.0f // Strictly 0% on fresh installs
             }
 
             // Real Pomodoro focus stats from statRepository
@@ -336,7 +366,7 @@ class AppBiologyRepository(
 
             val chaptersReadCount = progressMap.values.count { it.isCompleted || it.progressPercent >= 0.95f }
 
-            // Unit breakdowns inspired by 'plan check up.jpg' health system mastery score
+            // Unit breakdowns
             val unitBreakdowns = BiologyDefaultContent.units.map { unit ->
                 val unitQuestions = allQuestions.filter { it.unitId == unit.id }
                 val unitHistory = history.filter { unit.id in it.unitIds }
@@ -348,12 +378,13 @@ class AppBiologyRepository(
                     progressMap[ch.id]?.isCompleted == true || (progressMap[ch.id]?.progressPercent ?: 0f) >= 0.95f
                 }
 
-                val baseScore = if (uAnswered > 0) {
-                    (uCorrect.toFloat() / uAnswered) * 10.0f
+                val score = if (uAnswered > 0) {
+                    ((uCorrect.toFloat() / uAnswered) * 10.0f).coerceIn(0.0f, 10.0f)
+                } else if (completedInUnit > 0) {
+                    ((completedInUnit.toFloat() / unitChapters.size.coerceAtLeast(1)) * 10.0f).coerceIn(0.0f, 10.0f)
                 } else {
-                    8.5f + (unit.orderIndex % 3) * 0.4f
+                    0.0f // Strictly 0.0 until student starts studying
                 }
-                val clampedScore = baseScore.coerceIn(5.0f, 10.0f)
 
                 MasteryUnitBreakdown(
                     unitId = unit.id,
@@ -361,22 +392,23 @@ class AppBiologyRepository(
                     colorHex = unit.colorHex,
                     totalQuestionsAnswered = uAnswered,
                     correctCount = uCorrect,
-                    masteryScore = (clampedScore * 10).toInt() / 10f,
+                    masteryScore = (score * 10).toInt() / 10f,
                     chaptersCompleted = completedInUnit,
                     totalChapters = unitChapters.size
                 )
             }
 
-            val overallHealth = if (unitBreakdowns.isNotEmpty()) {
-                unitBreakdowns.map { it.masteryScore }.average().toFloat()
-            } else 8.8f
+            val activeUnits = unitBreakdowns.filter { it.totalQuestionsAnswered > 0 || it.chaptersCompleted > 0 }
+            val overallHealth = if (activeUnits.isNotEmpty()) {
+                activeUnits.map { it.masteryScore }.average().toFloat()
+            } else 0.0f
 
             MasteryStats(
                 overallHealthScore = (overallHealth * 10).toInt() / 10f,
                 totalFocusHours = (focusHours * 10).toInt() / 10f,
                 totalQuizzesTaken = totalQuizzes,
                 averageAccuracy = (avgAccuracy * 10).toInt() / 10f,
-                currentStreakDays = if (totalQuizzes > 0 || focusHours > 0) 5 else 1,
+                currentStreakDays = if (totalQuizzes > 0 || focusHours > 0) 1 else 0,
                 totalChaptersRead = chaptersReadCount,
                 units = unitBreakdowns
             )
@@ -419,6 +451,7 @@ class AppBiologyRepository(
     companion object {
         private const val KEY_USER_NAME = "pref_user_name"
         private const val KEY_ONBOARDING_DONE = "pref_onboarding_done"
+        private const val KEY_SELECTED_GRADE_LEVEL = "pref_selected_grade_level"
         private const val KEY_DAILY_GOAL_HOURS = "pref_daily_goal_hours"
         private const val KEY_LAST_SYNC_TIME = "pref_libretexts_last_sync"
         private const val KEY_ALL_PROGRESS = "pref_bio_all_chapter_progress"

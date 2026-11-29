@@ -19,11 +19,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.biodeck.data.biology.BiologyRepository
+import org.biodeck.data.biology.GradeLevel
 import org.biodeck.data.biology.QuizMode
 
 @Immutable
 data class OnboardingUiState(
     val username: String = "",
+    val selectedGrade: GradeLevel = GradeLevel.CLASS_11,
     val dailyGoalHours: Float = 2.0f,
     val preferredMode: QuizMode = QuizMode.TUTOR,
     val hasError: Boolean = false,
@@ -48,6 +50,10 @@ class OnboardingViewModel(
         }
     }
 
+    fun onGradeChange(grade: GradeLevel) {
+        _uiState.update { it.copy(selectedGrade = grade) }
+    }
+
     fun onDailyGoalChange(hours: Float) {
         _uiState.update { it.copy(dailyGoalHours = hours) }
     }
@@ -70,6 +76,7 @@ class OnboardingViewModel(
 
         viewModelScope.launch {
             repository.saveUserName(trimmed)
+            repository.setSelectedGrade(_uiState.value.selectedGrade)
             repository.setDailyGoalHours(_uiState.value.dailyGoalHours)
             repository.setOnboardingCompleted(true)
             _uiState.update { it.copy(isComplete = true) }

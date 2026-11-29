@@ -282,7 +282,7 @@ fun QuizActiveScreen(
                             Spacer(Modifier.height(12.dp))
 
                             Text(
-                                text = qState.question.prompt,
+                                text = org.biodeck.utils.ScientificFormatter.format(qState.question.prompt),
                                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                                 fontWeight = FontWeight.SemiBold,
                                 lineHeight = 26.sp,
@@ -306,7 +306,7 @@ fun QuizActiveScreen(
                     qState.question.options.forEachIndexed { optIndex, optionText ->
                         OptionRowItem(
                             index = optIndex,
-                            text = optionText,
+                            text = org.biodeck.utils.ScientificFormatter.format(optionText),
                             isSelected = qState.selectedOptionIndex == optIndex,
                             isAnswered = qState.isAnswered,
                             isCorrectOption = optIndex == qState.question.correctIndex,
@@ -354,7 +354,7 @@ fun QuizActiveScreen(
                                 Spacer(Modifier.height(8.dp))
 
                                 Text(
-                                    text = qState.question.explanation,
+                                    text = org.biodeck.utils.ScientificFormatter.format(qState.question.explanation),
                                     style = MaterialTheme.typography.bodyMedium,
                                     lineHeight = 22.sp,
                                     color = colorScheme.onSurface

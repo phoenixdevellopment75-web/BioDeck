@@ -95,6 +95,7 @@ import biodeck.shared.generated.resources.globe
 import biodeck.shared.generated.resources.ic_launcher_monochrome
 import biodeck.shared.generated.resources.license
 import biodeck.shared.generated.resources.pfp
+import biodeck.shared.generated.resources.school
 import biodeck.shared.generated.resources.x
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -117,7 +118,7 @@ fun AboutScreen(
     val socialLinks = remember {
         listOf(
             SocialLink(Res.drawable.github, "https://github.com/phoenixdevellopment75-web/BioDeck"),
-            SocialLink(Res.drawable.globe, "https://bio.libretexts.org"),
+            SocialLink(Res.drawable.globe, "https://openstax.org/k12/science"),
             SocialLink(Res.drawable.email, "mailto:support@biodeck.org")
         )
     }
@@ -213,19 +214,6 @@ fun AboutScreen(
                             Spacer(Modifier.weight(1f))
                             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                 FilledTonalIconButton(
-                                    onClick = {
-                                        uriHandler.openUri("https://discord.gg/MHhBQcxHu6")
-                                    },
-                                    shapes = IconButtonDefaults.shapes()
-                                ) {
-                                    Icon(
-                                        painterResource(Res.drawable.discord),
-                                        contentDescription = "Discord",
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-
-                                FilledTonalIconButton(
                                     onClick = { uriHandler.openUri("https://github.com/phoenixdevellopment75-web/BioDeck") },
                                     shapes = IconButtonDefaults.shapes()
                                 ) {
@@ -258,14 +246,14 @@ fun AboutScreen(
                                 Spacer(Modifier.width(16.dp))
                                 Column {
                                     Text(
-                                        "BioDeck Contributors",
+                                        "Phoenix",
                                         style = typography.titleLarge,
                                         color = colorScheme.onSurface,
                                         fontFamily = typography.bodyLarge.fontFamily
                                     )
                                     Text(
-                                        "Developer",
-                                        style = typography.labelLarge,
+                                        "Lead Developer & Maintainer (@phoenixdevellopment75-web)",
+                                        style = typography.labelMedium,
                                         color = colorScheme.secondary
                                     )
                                 }
@@ -302,12 +290,24 @@ fun AboutScreen(
 
                 item {
                     SegmentedListItem(
+                        onClick = { uriHandler.openUri("https://openstax.org/k12/science") },
+                        leadingContent = { Icon(painterResource(Res.drawable.school), null) },
+                        content = { Text("OpenStax K-12 Science") },
+                        supportingContent = { Text("Curriculum & educational resources licensed under CC BY 4.0") },
+                        selected = false,
+                        shapes = segmentedListItemShapes(0, 2),
+                        colors = listItemColors
+                    )
+                }
+
+                item {
+                    SegmentedListItem(
                         onClick = { showLicense = true },
                         leadingContent = { Icon(painterResource(Res.drawable.gavel), null) },
                         content = { Text(stringResource(Res.string.license)) },
                         supportingContent = { Text("GNU General Public License Version 3") },
                         selected = showLicense,
-                        shapes = segmentedListItemShapes(0, 1),
+                        shapes = segmentedListItemShapes(1, 2),
                         colors = listItemColors
                     )
                 }

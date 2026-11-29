@@ -303,7 +303,7 @@ private fun ErrorLogItemCard(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = item.question.prompt,
+                text = org.biodeck.utils.ScientificFormatter.format(item.question.prompt),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colorScheme.onSurface
@@ -312,8 +312,8 @@ private fun ErrorLogItemCard(
             Spacer(Modifier.height(14.dp))
 
             // Chosen option vs Correct option
-            val chosen = item.question.options.getOrNull(item.lastChosenIndex)
-            val correct = item.question.options.getOrNull(item.question.correctIndex)
+            val chosen = item.question.options.getOrNull(item.lastChosenIndex)?.let { org.biodeck.utils.ScientificFormatter.format(it) }
+            val correct = item.question.options.getOrNull(item.question.correctIndex)?.let { org.biodeck.utils.ScientificFormatter.format(it) }
 
             if (chosen != null && !item.isResolved) {
                 Surface(
@@ -381,7 +381,7 @@ private fun ErrorLogItemCard(
                     AnimatedVisibility(visible = expanded) {
                         Column(modifier = Modifier.padding(top = 8.dp)) {
                             Text(
-                                text = item.question.explanation,
+                                text = org.biodeck.utils.ScientificFormatter.format(item.question.explanation),
                                 style = MaterialTheme.typography.bodySmall,
                                 lineHeight = 20.sp,
                                 color = colorScheme.onSurface

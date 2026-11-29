@@ -174,7 +174,7 @@ fun PracticeScreen(
                                         selected = isAllSelected,
                                         onClick = { viewModel.selectAllUnits() },
                                         label = { Text("All Units") },
-                                        shape = CircleShape,
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = colorScheme.primary,
                                             selectedLabelColor = colorScheme.onPrimary
@@ -187,8 +187,8 @@ fun PracticeScreen(
                                     FilterChip(
                                         selected = isSelected,
                                         onClick = { viewModel.toggleUnitSelection(unit.id) },
-                                        label = { Text(unit.title) },
-                                        shape = CircleShape,
+                                        label = { Text(org.biodeck.utils.ScientificFormatter.format(unit.title)) },
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = unit.color,
                                             selectedLabelColor = Color.White
@@ -210,17 +210,29 @@ fun PracticeScreen(
                             Spacer(Modifier.height(12.dp))
 
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                val counts = listOf(5, 10, 15, 20)
-                                counts.forEach { count ->
+                                val counts = listOf(
+                                    5 to "5Q",
+                                    10 to "10Q",
+                                    15 to "15Q",
+                                    20 to "20Q",
+                                    0 to "All"
+                                )
+                                counts.forEach { (count, label) ->
                                     val isSelected = state.questionCount == count
                                     FilterChip(
                                         selected = isSelected,
                                         onClick = { viewModel.setQuestionCount(count) },
-                                        label = { Text("$count Qs") },
-                                        shape = CircleShape,
+                                        label = {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                                            )
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = colorScheme.primary,
                                             selectedLabelColor = colorScheme.onPrimary
@@ -286,7 +298,7 @@ fun PracticeScreen(
                                         state.questionCount
                                     )
                                 },
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = colorScheme.primary,
                                     contentColor = colorScheme.onPrimary

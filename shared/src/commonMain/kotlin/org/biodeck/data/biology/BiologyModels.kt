@@ -15,6 +15,45 @@ import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable
 import org.biodeck.data.TopicShape
 
+@Serializable
+enum class GradeLevel(
+    val id: String,
+    val displayName: String,
+    val category: String,
+    val description: String
+) {
+    CLASS_9(
+        id = "class_9",
+        displayName = "Class 9",
+        category = "Foundational Life Science",
+        description = "Cell Structure & Functions, Tissues, Diversity in Living Organisms"
+    ),
+    CLASS_10(
+        id = "class_10",
+        displayName = "Class 10",
+        category = "Foundational Life Science",
+        description = "Life Processes, Natural Resources, Heredity & Evolution"
+    ),
+    CLASS_11(
+        id = "class_11",
+        displayName = "Class 11 / AP Biology",
+        category = "Advanced Biology",
+        description = "Biomolecules, Plant Physiology, Human Anatomy & Physiology"
+    ),
+    CLASS_12(
+        id = "class_12",
+        displayName = "Class 12 / College Prep",
+        category = "Advanced Biology",
+        description = "Genetics & Molecular Biology, Biotechnology, Ecology & Environment"
+    );
+
+    companion object {
+        fun fromId(id: String?): GradeLevel {
+            return entries.find { it.id == id } ?: CLASS_11
+        }
+    }
+}
+
 @Immutable
 @Serializable
 data class BiologyUnit(
@@ -25,7 +64,8 @@ data class BiologyUnit(
     val orderIndex: Int,
     val colorHex: Long,
     val shape: TopicShape,
-    val iconKey: String = "leaf"
+    val iconKey: String = "leaf",
+    val gradeLevel: GradeLevel = GradeLevel.CLASS_11
 ) {
     val color: Color
         get() = Color(colorHex)
@@ -40,9 +80,10 @@ data class BiologyChapter(
     val summary: String,
     val estimatedMinutes: Int,
     val orderIndex: Int,
-    val sourceUrl: String = "https://bio.libretexts.org/",
+    val sourceUrl: String = "https://openstax.org/k12/science",
     val markdownContent: String,
-    val keyTerms: List<String> = emptyList()
+    val keyTerms: List<String> = emptyList(),
+    val gradeLevel: GradeLevel = GradeLevel.CLASS_11
 )
 
 @Immutable

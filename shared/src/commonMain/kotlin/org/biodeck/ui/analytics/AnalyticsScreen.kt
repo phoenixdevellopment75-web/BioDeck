@@ -138,7 +138,7 @@ fun AnalyticsScreen(
                                 .fillMaxWidth()
                                 .padding(24.dp)
                         ) {
-                            val score = stats?.overallHealthScore ?: 8.8f
+                            val score = stats?.overallHealthScore ?: 0.0f
 
                             Box(
                                 contentAlignment = Alignment.Center,
@@ -159,8 +159,9 @@ fun AnalyticsScreen(
 
                                     for (i in 0 until segments) {
                                         val startAngle = i * (sweepAngle + 10f) - 90f
+                                        val arcColor = if (score > 0f) segmentColors[i % segmentColors.size] else colorScheme.surfaceContainerHighest
                                         drawArc(
-                                            color = segmentColors[i % segmentColors.size],
+                                            color = arcColor,
                                             startAngle = startAngle,
                                             sweepAngle = sweepAngle,
                                             useCenter = false,
@@ -188,7 +189,8 @@ fun AnalyticsScreen(
                             Spacer(Modifier.height(16.dp))
 
                             Text(
-                                text = "Strong mastery in Cellular Biology and Botany; continue practicing Genetics.",
+                                text = if (score <= 0f) "Begin your first chapter in the study library to build your mastery score."
+                                       else "Keep up your consistent study rhythm across lessons and practice quizzes.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colorScheme.onSurfaceVariant,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -216,7 +218,7 @@ fun AnalyticsScreen(
 
                             MetricSummaryCard(
                                 title = "Accuracy",
-                                value = "${(stats?.averageAccuracy ?: 85f).toInt()}%",
+                                value = "${(stats?.averageAccuracy ?: 0f).toInt()}%",
                                 subtitle = "${stats?.totalQuizzesTaken ?: 0} tests taken",
                                 icon = Res.drawable.monitoring,
                                 containerColor = colorScheme.secondaryContainer,
@@ -231,7 +233,7 @@ fun AnalyticsScreen(
                         ) {
                             MetricSummaryCard(
                                 title = "Study Streak",
-                                value = "${stats?.currentStreakDays ?: 5} Days",
+                                value = "${stats?.currentStreakDays ?: 0} Days",
                                 subtitle = "Consistent daily study",
                                 icon = Res.drawable.bolt,
                                 containerColor = colorScheme.tertiaryContainer,
@@ -241,7 +243,7 @@ fun AnalyticsScreen(
 
                             MetricSummaryCard(
                                 title = "Chapters Read",
-                                value = "${stats?.totalChaptersRead ?: 4}",
+                                value = "${stats?.totalChaptersRead ?: 0}",
                                 subtitle = "Completed lessons",
                                 icon = Res.drawable.book,
                                 containerColor = colorScheme.surfaceContainerHigh,

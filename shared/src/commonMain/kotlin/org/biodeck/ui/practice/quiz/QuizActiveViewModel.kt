@@ -71,10 +71,11 @@ class QuizActiveViewModel(
     ) {
         viewModelScope.launch {
             val fetched = withContext(Dispatchers.Default) {
-                repository.getQuestions(unitIds, chapterIds, count)
+                repository.getQuestions(unitIds, chapterIds, if (count > 0) count else null)
             }
             val initialStates = fetched.map { QuizQuestionState(question = it) }
-            totalExamSeconds = count * 75 // 75 seconds per question in exam mode
+            val effectiveCount = if (count > 0) count else fetched.size.coerceAtLeast(1)
+            totalExamSeconds = effectiveCount * 75 // 75 seconds per question in exam mode
 
             _secondsTicker.value = if (mode == QuizMode.EXAM) totalExamSeconds else 0
 

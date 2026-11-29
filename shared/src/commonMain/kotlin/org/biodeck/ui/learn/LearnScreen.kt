@@ -12,6 +12,7 @@ package org.biodeck.ui.learn
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -48,20 +49,26 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -78,7 +85,10 @@ import biodeck.shared.generated.resources.school
 import org.biodeck.data.biology.BiologyChapter
 import org.biodeck.data.biology.BiologyUnit
 import org.biodeck.data.biology.ChapterReadingState
+import org.biodeck.data.biology.GradeLevel
 import org.biodeck.ui.pressScale
+import org.biodeck.utils.ScientificFormatter
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -95,6 +105,8 @@ fun LearnScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val colorScheme = MaterialTheme.colorScheme
     val dateFormatted = rememberDateFormatted()
+
+    var showGradeSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = colorScheme.surface,
@@ -118,35 +130,87 @@ fun LearnScreen(
                     .fillMaxSize()
                     .widthIn(max = 680.dp)
             ) {
-                // 1. Personalized Header (Inspired by Botany App & Catch the Wave)
+                // 1. Personalized Header with Grade Switcher
                 item(key = "header") {
                     Column {
-                        Text(
-                            text = dateFormatted.uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = colorScheme.primary,
-                            letterSpacing = 1.2.sp
-                        )
-                        Spacer(Modifier.height(4.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = if (state.username.isNotBlank()) "Good morning, ${state.username}." else "Good morning.",
-                                style = MaterialTheme.typography.headlineLarge,
+                                text = dateFormatted.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = colorScheme.onSurface
+                                color = colorScheme.primary,
+                                letterSpacing = 1.2.sp
                             )
 
-                            // Expressive avatar badge
+                            // Class Switcher Interactive Pill
+                            Surface(
+                                onClick = { showGradeSheet = true },
+                                shape = RoundedCornerShape(12.dp),
+                                color = colorScheme.secondaryContainer,
+                                border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                modifier = Modifier.pressScale()
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.school),
+                                        contentDescription = null,
+                                        tint = colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = state.selectedGrade.displayName,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colorScheme.onSecondaryContainer
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(
+                                        painter = painterResource(Res.drawable.keyboard_arrow_right),
+                                        contentDescription = "Switch grade",
+                                        tint = colorScheme.onSecondaryContainer,
+                                        modifier = Modifier
+                                            .size(15.dp)
+                                            .graphicsLayer { rotationZ = 90f }
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (state.username.isNotBlank()) "Good morning, ${state.username}." else "Good morning.",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colorScheme.onSurface
+                                )
+                                Text(
+                                    text = state.selectedGrade.category,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colorScheme.primary
+                                )
+                            }
+
+                            // Expressive avatar badge in mature squircle
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
                                     .size(46.dp)
-                                    .clip(MaterialShapes.Flower.toShape())
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(colorScheme.primaryContainer)
                             ) {
                                 Text(
@@ -165,7 +229,7 @@ fun LearnScreen(
                     OutlinedTextField(
                         value = state.searchQuery,
                         onValueChange = viewModel::onSearchQueryChange,
-                        placeholder = { Text("Search units, chapters, terms...") },
+                        placeholder = { Text("Search topics, chapters, scientific terms...") },
                         singleLine = true,
                         trailingIcon = {
                             if (state.searchQuery.isNotEmpty()) {
@@ -174,12 +238,12 @@ fun LearnScreen(
                                 }
                             }
                         },
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = colorScheme.surfaceContainerLow,
                             unfocusedContainerColor = colorScheme.surfaceContainerLow,
                             focusedBorderColor = colorScheme.primary,
-                            unfocusedBorderColor = Color.Transparent
+                            unfocusedBorderColor = colorScheme.outlineVariant.copy(alpha = 0.5f)
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -208,23 +272,23 @@ fun LearnScreen(
                     }
                 }
 
-                // 5. "Continue Learning" Hero Card (from Inspiration)
+                // 4. "Continue Learning" Hero Card (with strictly 0% on fresh installs)
                 item(key = "continue_learning") {
                     val continueChapter = state.chapters.firstOrNull()
                     if (continueChapter != null) {
                         ContinueLearningCard(
                             chapter = continueChapter,
-                            progress = state.progressMap[continueChapter.id]?.progressPercent ?: 0.45f,
+                            progress = state.progressMap[continueChapter.id]?.progressPercent ?: 0f,
                             onReadClick = { onOpenChapter(continueChapter.id) }
                         )
                     }
                 }
 
-                // 6. Unit Filter Pills
+                // 5. Unit Filter Chips
                 item(key = "curriculum_units_header") {
                     Column {
                         Text(
-                            text = "Curriculum Units",
+                            text = "Curriculum Units (${state.selectedGrade.displayName})",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colorScheme.onSurface
@@ -240,7 +304,7 @@ fun LearnScreen(
                                     selected = state.selectedUnitId == null,
                                     onClick = { viewModel.selectUnit(null) },
                                     label = { Text("All Units") },
-                                    shape = CircleShape,
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = colorScheme.primary,
                                         selectedLabelColor = colorScheme.onPrimary
@@ -250,40 +314,62 @@ fun LearnScreen(
                                         .pressScale(allInteractionSource)
                                 )
                             }
+
                             items(
                                 items = state.units,
                                 key = { it.id }
                             ) { unit ->
-                                val isSelected = state.selectedUnitId == unit.id
-                                val unitInteractionSource = remember { MutableInteractionSource() }
+                                val isSelected = unit.id == state.selectedUnitId
+                                val chipInteractionSource = remember { MutableInteractionSource() }
                                 FilterChip(
                                     selected = isSelected,
-                                    onClick = { viewModel.selectUnit(if (isSelected) null else unit.id) },
-                                    label = { Text(unit.title) },
-                                    shape = CircleShape,
+                                    onClick = {
+                                        if (isSelected) viewModel.selectUnit(null)
+                                        else viewModel.selectUnit(unit.id)
+                                    },
+                                    label = { Text(ScientificFormatter.format(unit.title)) },
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = unit.color,
                                         selectedLabelColor = Color.White
                                     ),
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = 48.dp)
-                                        .pressScale(unitInteractionSource)
+                                        .pressScale(chipInteractionSource)
                                 )
                             }
                         }
                     }
                 }
 
-                // 7. Chapters List Header
-                item(key = "chapters_list_header") {
-                    Text(
-                        text = "Study Chapters (${state.chapters.size})",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colorScheme.onSurface
-                    )
+                // 6. Chapter List Header
+                item(key = "chapters_header") {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = if (state.selectedUnitId != null) {
+                                state.units.find { it.id == state.selectedUnitId }?.let { ScientificFormatter.format(it.title) } ?: "Chapters"
+                            } else {
+                                "All Chapters (${state.chapters.size})"
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colorScheme.onSurface
+                        )
+
+                        Text(
+                            text = "OpenStax K-12",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
 
+                // 7. Chapters List Items
                 items(
                     items = state.chapters,
                     key = { it.id }
@@ -298,26 +384,140 @@ fun LearnScreen(
                         onClick = { onOpenChapter(chapter.id) }
                     )
                 }
+
+                // 8. Empty Search Results Fallback
+                if (state.chapters.isEmpty()) {
+                    item(key = "empty_state") {
+                        Card(
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp)
+                            ) {
+                                Text(
+                                    text = "No chapters found",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colorScheme.onSurface
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "Try adjusting your search query or selecting 'All Units'.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Modal Bottom Sheet for switching grade levels
+    if (showGradeSheet) {
+        val sheetState = rememberModalBottomSheetState()
+        val coroutineScope = rememberCoroutineScope()
+
+        ModalBottomSheet(
+            onDismissRequest = { showGradeSheet = false },
+            sheetState = sheetState,
+            containerColor = colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 32.dp)
+            ) {
+                Text(
+                    text = "Select Curriculum Grade",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onSurface
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Choose your active class syllabus. Lessons, reading chapters, and quizzes will adapt instantly.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GradeLevel.entries.forEach { grade ->
+                        val isSelected = state.selectedGrade == grade
+                        Surface(
+                            onClick = {
+                                viewModel.selectGrade(grade)
+                                showGradeSheet = false
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (isSelected) colorScheme.primaryContainer else colorScheme.surfaceContainerLowest,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) colorScheme.primary else colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .pressScale()
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(16.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = grade.displayName,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurface
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = "•  ${grade.category}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = grade.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (isSelected) colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                if (isSelected) {
+                                    Spacer(Modifier.width(8.dp))
+                                    Icon(
+                                        painter = painterResource(Res.drawable.check),
+                                        contentDescription = "Selected",
+                                        tint = colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun rememberDateFormatted(): String {
-    return try {
-        val now = LocalDate.now()
-        val formatter = DateTimeFormatter.ofPattern("EEEE, MMM d")
-        now.format(formatter)
-    } catch (e: Exception) {
-        "Today"
-    }
-}
-
-@Composable
 private fun ActionPillButton(
     title: String,
-    icon: org.jetbrains.compose.resources.DrawableResource,
+    icon: DrawableResource,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -326,8 +526,9 @@ private fun ActionPillButton(
 
     Surface(
         onClick = onClick,
-        shape = CircleShape,
+        shape = RoundedCornerShape(16.dp),
         color = colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.4f)),
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
             .pressScale(interactionSource)
@@ -335,7 +536,7 @@ private fun ActionPillButton(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             Icon(
                 painter = painterResource(icon),
@@ -347,14 +548,13 @@ private fun ActionPillButton(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
                 color = colorScheme.onSurface
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ContinueLearningCard(
     chapter: BiologyChapter,
@@ -363,18 +563,15 @@ private fun ContinueLearningCard(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val cardInteractionSource = remember { MutableInteractionSource() }
+    val isFresh = progress <= 0f
 
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerHigh),
+        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.4f)),
         modifier = Modifier
             .fillMaxWidth()
             .pressScale(cardInteractionSource)
-            .clickable(
-                interactionSource = cardInteractionSource,
-                indication = null,
-                onClick = onReadClick
-            )
     ) {
         Column(
             modifier = Modifier.padding(20.dp)
@@ -385,19 +582,18 @@ private fun ContinueLearningCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "CONTINUE STUDYING",
+                    text = if (isFresh) "START STUDYING" else "CONTINUE STUDYING",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = colorScheme.primary,
                     letterSpacing = 1.2.sp
                 )
 
-                // Biology shape icon
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(MaterialShapes.Cookie7Sided.toShape())
+                        .clip(RoundedCornerShape(12.dp))
                         .background(colorScheme.primaryContainer)
                 ) {
                     Icon(
@@ -412,7 +608,8 @@ private fun ContinueLearningCard(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = chapter.title,
+                text = if (isFresh) "Begin your first chapter in ${ScientificFormatter.format(chapter.title)}"
+                       else ScientificFormatter.format(chapter.title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = colorScheme.onSurface
@@ -421,7 +618,7 @@ private fun ContinueLearningCard(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = chapter.summary,
+                text = ScientificFormatter.format(chapter.summary),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -436,7 +633,7 @@ private fun ContinueLearningCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Reading Progress",
+                    text = if (isFresh) "Reading Progress (Not Started)" else "Reading Progress",
                     style = MaterialTheme.typography.labelMedium,
                     color = colorScheme.onSurfaceVariant
                 )
@@ -465,7 +662,7 @@ private fun ContinueLearningCard(
             val buttonInteractionSource = remember { MutableInteractionSource() }
             Button(
                 onClick = onReadClick,
-                shape = CircleShape,
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colorScheme.primary,
                     contentColor = colorScheme.onPrimary
@@ -475,7 +672,10 @@ private fun ContinueLearningCard(
                     .defaultMinSize(minHeight = 48.dp)
                     .pressScale(buttonInteractionSource)
             ) {
-                Text("Resume Reading", fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = if (isFresh) "Start Reading" else "Resume Reading",
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
@@ -495,6 +695,7 @@ private fun ChapterItemCard(
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.35f)),
         modifier = Modifier
             .fillMaxWidth()
             .pressScale(interactionSource)
@@ -508,50 +709,89 @@ private fun ChapterItemCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(16.dp)
         ) {
-            // Unit indicator badge
+            // Unit colored accent squircle
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(46.dp)
+                    .size(48.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(unit?.color ?: colorScheme.secondaryContainer)
+                    .background((unit?.color ?: colorScheme.primary).copy(alpha = 0.15f))
             ) {
-                Icon(
-                    painter = painterResource(if (isComplete) Res.drawable.check else Res.drawable.book),
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp)
+                Text(
+                    text = "${chapter.orderIndex}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = unit?.color ?: colorScheme.primary
                 )
             }
 
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
 
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = chapter.title,
+                    text = ScientificFormatter.format(chapter.title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = colorScheme.onSurface
                 )
-                Spacer(Modifier.height(3.dp))
+
+                Spacer(Modifier.height(2.dp))
+
                 Text(
-                    text = "${chapter.estimatedMinutes} min read • ${chapter.keyTerms.take(2).joinToString(", ")}",
+                    text = "${chapter.estimatedMinutes} mins read • ${ScientificFormatter.format(unit?.title ?: "OpenStax")}",
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant
                 )
+
+                val progress = progressState?.progressPercent ?: 0f
+                if (progress > 0f) {
+                    Spacer(Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        strokeCap = StrokeCap.Round,
+                        color = if (isComplete) colorScheme.primary else colorScheme.secondary,
+                        trackColor = colorScheme.surfaceContainerHighest,
+                        modifier = Modifier
+                            .fillMaxWidth(0.6f)
+                            .height(4.dp)
+                    )
+                }
             }
 
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(12.dp))
 
-            Icon(
-                painter = painterResource(Res.drawable.keyboard_arrow_right),
-                contentDescription = null,
-                tint = colorScheme.onSurfaceVariant
-            )
+            if (isComplete) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(colorScheme.primaryContainer)
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.check),
+                        contentDescription = "Completed",
+                        tint = colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            } else {
+                Icon(
+                    painter = painterResource(Res.drawable.keyboard_arrow_right),
+                    contentDescription = "Open chapter",
+                    tint = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun rememberDateFormatted(): String {
+    return remember {
+        val today = LocalDate.now()
+        val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d")
+        today.format(formatter)
     }
 }

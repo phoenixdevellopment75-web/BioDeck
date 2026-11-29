@@ -27,11 +27,13 @@ import org.biodeck.data.biology.BiologyChapter
 import org.biodeck.data.biology.BiologyRepository
 import org.biodeck.data.biology.BiologyUnit
 import org.biodeck.data.biology.ChapterReadingState
+import org.biodeck.data.biology.GradeLevel
 import org.biodeck.data.biology.SyncStatus
 
 @Immutable
 data class LearnUiState(
     val username: String = "",
+    val selectedGrade: GradeLevel = GradeLevel.CLASS_11,
     val units: List<BiologyUnit> = emptyList(),
     val selectedUnitId: String? = null,
     val chapters: List<BiologyChapter> = emptyList(),
@@ -56,6 +58,7 @@ class LearnViewModel(
 
     val uiState: StateFlow<LearnUiState> = combine(
         repository.getUserName(),
+        repository.getSelectedGrade(),
         repository.units,
         _selectedUnitId,
         _searchQuery,
@@ -63,15 +66,16 @@ class LearnViewModel(
         repository.syncStatus
     ) { args: Array<Any?> ->
         val username = args[0] as String
+        val selectedGrade = args[1] as GradeLevel
         @Suppress("UNCHECKED_CAST")
-        val units = args[1] as List<BiologyUnit>
-        val selectedUnit = args[2] as String?
-        val query = args[3] as String
+        val units = args[2] as List<BiologyUnit>
+        val selectedUnit = args[3] as String?
+        val query = args[4] as String
         @Suppress("UNCHECKED_CAST")
-        val progress = args[4] as Map<String, ChapterReadingState>
-        val syncStatus = args[5] as SyncStatus
+        val progress = args[5] as Map<String, ChapterReadingState>
+        val syncStatus = args[6] as SyncStatus
 
-        val allChapters = repository.getChapters(selectedUnit)
+        val allChapters = repository.getChapters(selectedUnit, selectedGrade)
         val filteredChapters = if (query.isBlank()) {
             allChapters
         } else {
@@ -84,6 +88,7 @@ class LearnViewModel(
 
         LearnUiState(
             username = username,
+            selectedGrade = selectedGrade,
             units = units,
             selectedUnitId = selectedUnit,
             chapters = filteredChapters,
@@ -97,6 +102,13 @@ class LearnViewModel(
         SharingStarted.WhileSubscribed(5000),
         LearnUiState()
     )
+
+    fun selectGrade(grade: GradeLevel) {
+        viewModelScope.launch {
+            _selectedUnitId.value = null
+            repository.setSelectedGrade(grade)
+        }
+    }
 
     fun selectUnit(unitId: String?) {
         _selectedUnitId.value = unitId

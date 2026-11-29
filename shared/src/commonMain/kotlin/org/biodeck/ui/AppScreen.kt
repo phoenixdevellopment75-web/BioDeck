@@ -204,13 +204,16 @@ fun AppScreen(
         return
     }
 
-    LaunchedEffect(onboardingCompleted) {
-        if (onboardingCompleted == false) {
-            if (backStack.none { it is Screen.Onboarding }) {
+    if (onboardingCompleted == false) {
+        val onboardingVm: OnboardingViewModel = koinViewModel()
+        OnboardingScreen(
+            viewModel = onboardingVm,
+            onComplete = {
                 backStack.clear()
-                backStack.add(Screen.Onboarding)
+                backStack.add(Screen.Learn)
             }
-        }
+        )
+        return
     }
 
     val mainScreens = remember {

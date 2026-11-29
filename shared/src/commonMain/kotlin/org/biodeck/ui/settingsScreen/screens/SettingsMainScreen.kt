@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
@@ -73,6 +75,23 @@ import biodeck.shared.generated.resources.backup_and_restore
 import biodeck.shared.generated.resources.info
 import biodeck.shared.generated.resources.reset_data
 import biodeck.shared.generated.resources.restore
+import biodeck.shared.generated.resources.school
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import org.biodeck.data.biology.BiologyRepository
+import org.biodeck.data.biology.GradeLevel
+import org.koin.compose.koinInject
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import biodeck.shared.generated.resources.settings
 
 @Composable
@@ -82,13 +101,64 @@ fun SettingsMainScreen(
     currentScreen: Screen.Settings,
     onAction: (SettingsAction) -> Unit,
     onNavigate: (Screen.Settings) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    biologyRepository: BiologyRepository = koinInject()
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     val widthExpanded = currentWindowAdaptiveInfoV2()
         .windowSizeClass
         .isWidthAtLeastBreakpoint(WIDTH_DP_EXPANDED_LOWER_BOUND)
+
+    val currentGrade by biologyRepository.getSelectedGrade().collectAsStateWithLifecycle(GradeLevel.CLASS_11)
+    var showGradeDialog by remember { mutableStateOf(false) }
+
+    if (showGradeDialog) {
+        val coroutineScope = rememberCoroutineScope()
+        AlertDialog(
+            onDismissRequest = { showGradeDialog = false },
+            title = { Text("Select Curriculum Grade") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GradeLevel.entries.forEach { grade ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    coroutineScope.launch {
+                                        biologyRepository.setSelectedGrade(grade)
+                                        showGradeDialog = false
+                                    }
+                                }
+                                .padding(vertical = 4.dp)
+                        ) {
+                            RadioButton(
+                                selected = currentGrade == grade,
+                                onClick = {
+                                    coroutineScope.launch {
+                                        biologyRepository.setSelectedGrade(grade)
+                                        showGradeDialog = false
+                                    }
+                                }
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column {
+                                Text(grade.displayName, style = MaterialTheme.typography.titleSmall)
+                                Text(grade.category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showGradeDialog = false }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
 
     if (settingsState.isShowingEraseDataDialog) {
         ResetDataDialog(
@@ -215,6 +285,25 @@ fun SettingsMainScreen(
                     colors = listItemColors,
                     onClick = { onNavigate(Screen.Settings.About) }
                 ) { Text(stringResource(Res.string.about)) }
+            }
+
+            item { Spacer(Modifier.height(12.dp)) }
+
+            item {
+                SegmentedListItem(
+                    leadingContent = {
+                        Icon(painterResource(Res.drawable.school), null)
+                    },
+                    supportingContent = {
+                        Text("${currentGrade.displayName} (${currentGrade.category})")
+                    },
+                    trailingContent = if (!widthExpanded) {
+                        { Icon(painterResource(Res.drawable.arrow_forward_big), null) }
+                    } else null,
+                    shapes = segmentedListItemShapes(0, 1),
+                    colors = listItemColors,
+                    onClick = { showGradeDialog = true }
+                ) { Text("Curriculum Grade Level") }
             }
 
             item { Spacer(Modifier.height(12.dp)) }
